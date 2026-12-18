@@ -124,7 +124,6 @@ export default function SignalStrip({ segments, start = 2022, end = 2027 }: { se
         </div>
       </div>
       <div className="flex items-start gap-2.5 font-mono text-[13px]">
-        <span className="mt-[7px] h-2 w-2 shrink-0 bg-ink" />
         <span className="flex-1" aria-live="polite">
           <span className="bg-acc px-1.5 py-0.5 leading-[1.9] text-coal [box-decoration-break:clone]">{segments[seg].readout}</span>
         </span>

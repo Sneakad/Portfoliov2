@@ -45,7 +45,7 @@ export interface Role { n: string; when: string; title: string; org: string; kin
 
 // Newest first. Hackathons live in the Wins section, not here.
 export const roles: Role[] = [
-  { n: '01', when: '2024 - 2026', title: 'Founding AI Engineer', org: 'Miivo AI', kind: 'Full-time', location: 'Dubai, UAE · India',
+  { n: '01', when: '2024 - 2026', title: 'Founding AI Engineer', org: 'Miivo AI', kind: 'Full-time', location: 'Dubai, UAE (Remote)',
     logo: { src: '/company_logos/miivo-dark.svg', tile: 'dark', w: 70, h: 25, bg: '#006D3F' } },
   { n: '02', when: '2023 - 2024', title: 'Software Developer', org: 'Boringmarketing', kind: 'Full-time', location: 'Bangalore, India',
     logo: { src: '/company_logos/boringmarketing_logo.jpg', tile: 'cover', w: 200, h: 200 } },
