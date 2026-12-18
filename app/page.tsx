@@ -74,7 +74,7 @@ export default function Home() {
 
       {/* ---------- Hero + About: who I am on the left, the keyboard on the right, principles underneath ---------- */}
       <section id="top" className="scroll-mt-16 border-b border-line">
-        <div className="mx-auto grid max-w-[1440px] grid-cols-1 lg:grid-cols-[minmax(0,1fr)_560px] xl:grid-cols-[minmax(0,1fr)_620px]">
+        <div className="mx-auto grid max-w-[1440px] grid-cols-1 md:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_560px] xl:grid-cols-[minmax(0,1fr)_620px]">
           <div className="flex flex-col justify-center gap-5 px-4 py-8 sm:gap-6 sm:py-12 md:px-10 lg:py-14">
             <span className="inline-flex items-center gap-2 self-start border border-line bg-paper px-2.5 py-1 font-mono text-xs uppercase tracking-[0.08em]">
               <span className="h-2 w-2 animate-pulse bg-acc outline outline-1 outline-ink" />
@@ -102,7 +102,7 @@ export default function Home() {
                   Get in touch ↓
                 </a>
               )}
-              {/* phones and tablets: icon-only squares; desktop: text buttons */}
+              {/* up to 1280px: icon-only squares (the hero is two columns from 768px, so text buttons would wrap); wider: text buttons */}
               {[
                 { label: 'GitHub', href: site.github, path: siGithub.path },
                 { label: 'LinkedIn', href: site.linkedin, path: LINKEDIN_PATH },
@@ -114,12 +114,12 @@ export default function Home() {
                   rel="noreferrer"
                   aria-label={`${l.label} (opens in a new tab)`}
                   title={l.label}
-                  className="lift-btn flex h-11 w-11 items-center justify-center border border-line bg-paper text-sm font-semibold sm:h-12 sm:w-12 lg:w-auto lg:px-5 lg:text-[15px]"
+                  className="lift-btn flex h-11 w-11 items-center justify-center border border-line bg-paper text-sm font-semibold sm:h-12 sm:w-12 xl:w-auto xl:px-5 xl:text-[15px]"
                 >
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" className="lg:hidden">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" className="xl:hidden">
                     <path d={l.path} />
                   </svg>
-                  <span aria-hidden="true" className="hidden lg:inline">{l.label} ↗</span>
+                  <span aria-hidden="true" className="hidden xl:inline">{l.label} ↗</span>
                 </a>
               ))}
             </div>
@@ -130,9 +130,11 @@ export default function Home() {
             </p>
           </div>
 
-          <div className="flex flex-col border-t border-line lg:border-l lg:border-r lg:border-t-0">
-            <div className="relative h-[380px] sm:h-[460px] lg:h-full lg:min-h-[540px]">
-              <KeycapCanvas className="absolute inset-0 h-full w-full" />
+          <div className="flex flex-col border-t border-line md:border-l md:border-t-0 lg:border-r">
+            {/* tablets and up: half of a two-column hero. Phones: below the text; the canvas keeps its 380px size (the keys scale with it) but the empty strips
+                above and below the cluster are cropped, so the block is 300px */}
+            <div className="relative h-[300px] overflow-hidden sm:h-[460px] md:h-full md:min-h-[460px] lg:min-h-[540px]">
+              <KeycapCanvas className="absolute inset-x-0 top-[-16px] h-[380px] w-full sm:top-0 sm:h-full" />
             </div>
           </div>
         </div>
@@ -176,9 +178,13 @@ export default function Home() {
                 <span className="block font-semibold md:inline">{r.title}</span>
                 <span className="block text-muted-ink md:inline"><span className="hidden md:inline"> · </span>{r.org}</span>
               </span>
-              <span className="col-start-2 font-mono text-xs uppercase tracking-[0.08em] text-muted-ink md:col-start-auto">
-                <span className="md:hidden">{r.when} · </span>
-                {r.kind}
+              {/* location in italic sans, so it reads apart from the mono job type */}
+              <span className="col-start-2 flex flex-col gap-1 text-muted-ink md:col-start-auto md:flex-row md:items-center md:gap-5">
+                <span className="font-mono text-xs uppercase tracking-[0.08em] md:order-2">
+                  <span className="md:hidden">{r.when} · </span>
+                  {r.kind}
+                </span>
+                <span className="text-[13px] italic md:order-1">{r.location}</span>
               </span>
             </div>
           ))}

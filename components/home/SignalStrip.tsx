@@ -13,8 +13,9 @@ const level = (i: number, roles: number) => 0.22 + (0.64 * i) / Math.max(1, role
 /**
  * One clean dithered block per role on a dark strip, denser = more recent.
  * The latest role starts selected (lit, with its readout below), so nobody misses that it's
- * interactive. Hovering a block or its label previews another role; clicking or tapping pins it.
- * Phones get ← → buttons by the readout, since the labels under the blocks don't fit there.
+ * interactive. Hovering a block previews another role; clicking or tapping pins it, and the
+ * ← → buttons by the readout step through them. No labels under the blocks: the short roles
+ * are too narrow for their names, and the rows below list every company anyway.
  */
 export default function SignalStrip({ segments, start = 2022, end = 2027 }: { segments: TimelineSegment[]; start?: number; end?: number }) {
   const ref = useRef<HTMLCanvasElement>(null);
@@ -105,15 +106,6 @@ export default function SignalStrip({ segments, start = 2022, end = 2027 }: { se
   const years = Array.from({ length: span }, (_, i) => start + i);
   const last = segments.length - 1;
   const step = (d: number) => { setHover(-1); setPinned((p) => Math.max(0, Math.min(last, p + d))); };
-  const roleBtn = (i: number) => ({
-    type: 'button' as const,
-    'aria-pressed': i === pinned,
-    onClick: () => { setPinned(i); setHover(-1); },
-    onMouseEnter: () => setHover(i),
-    onMouseLeave: () => setHover(-1),
-    onFocus: () => setHover(i),
-    onBlur: () => setHover(-1),
-  });
 
   return (
     <div className="flex flex-col gap-3">
@@ -127,28 +119,6 @@ export default function SignalStrip({ segments, start = 2022, end = 2027 }: { se
             style={{ imageRendering: 'pixelated' }}
           />
         </div>
-        {/* desktop: each label sits under its block and works like the block */}
-        <div className="relative hidden h-10 font-mono text-xs md:block">
-          {segments.map((s, i) => {
-            const on = i === seg, low = i % 2 === 1;
-            return (
-              <button
-                key={s.label}
-                {...roleBtn(i)}
-                className="absolute cursor-pointer whitespace-nowrap border-l pl-1.5 text-left leading-[18px] outline-none hover:underline focus-visible:underline"
-                style={{
-                  left: `${((s.from - start) / span) * 100}%`,
-                  top: low ? 20 : 0,
-                  height: low ? 20 : 40,
-                  borderColor: on ? 'var(--acc)' : '#3A3934',
-                  color: on || i === last ? 'var(--acc)' : 'var(--snow)',
-                }}
-              >
-                {s.label}
-              </button>
-            );
-          })}
-        </div>
         <div className="grid border-t border-[#3A3934] pt-2 font-mono text-[11px] text-[#8A8980]" style={{ gridTemplateColumns: `repeat(${span}, minmax(0, 1fr))` }}>
           {years.map((y) => <span key={y}>{y}</span>)}
         </div>
@@ -158,8 +128,8 @@ export default function SignalStrip({ segments, start = 2022, end = 2027 }: { se
         <span className="flex-1" aria-live="polite">
           <span className="bg-acc px-1.5 py-0.5 leading-[1.9] text-coal [box-decoration-break:clone]">{segments[seg].readout}</span>
         </span>
-        {/* phones: step through the roles (tapping the strip works too) */}
-        <span className="flex shrink-0 gap-1.5 md:hidden">
+        {/* step through the roles; hovering or tapping the strip works too */}
+        <span className="flex shrink-0 gap-1.5">
           <button type="button" aria-label="Previous role" disabled={pinned === 0} onClick={() => step(-1)} className={ARROW}>←</button>
           <button type="button" aria-label="Next role" disabled={pinned === last} onClick={() => step(1)} className={ARROW}>→</button>
         </span>

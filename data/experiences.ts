@@ -8,7 +8,7 @@ export interface Experience {
 export const experiences: Experience[] = [
   {
     year: "NOW",
-    title: "Software Engineer",
+    title: "Founding AI Engineer",
     company: "Miivo AI",
   },
   {

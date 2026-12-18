@@ -65,7 +65,8 @@ function drawKey(o: CanvasRenderingContext2D, P: Proj, kx: number, ky: number, s
 interface Legend { x: number; y: number; lab: string; fs: number; iso: boolean; acc: boolean }
 
 /**
- * Hero keycap cluster. Types on its own; hover lifts the key under the cursor,
+ * Hero keycap cluster. Types on its own; hover springs the key under the cursor up (elastic, with
+ * a wobble, and its neighbours follow a little),
  * click presses that key (neighbours dip) and pops a code glyph.
  * Legends render on a second canvas at 2× the dither resolution, hard-thresholded to ink, so they stay readable.
  */
@@ -130,6 +131,17 @@ export default function KeycapCanvas({ className }: { className?: string }) {
       k = 1 - Math.pow(1 - k, FS);
       return (press[key] = (press[key] || 0) + (target - (press[key] || 0)) * k);
     };
+    // Hover lift is an underdamped spring (damping ratio ~0.35), so a key pops up, overshoots and
+    // wobbles before it settles, and bounces just past rest when the cursor leaves. Sub-stepped so a
+    // long frame (FS up to 3) can't make it blow up.
+    const vel: Record<string, number> = {};
+    const spring = (key: string, target: number, stiff = 230, damp = 10.5) => {
+      let x = press[key] || 0, v = vel[key] || 0;
+      const n = Math.max(1, Math.ceil(FS * 2)), dt = FS / 30 / n;
+      for (let i = 0; i < n; i++) { v += (stiff * (target - x) - damp * v) * dt; x += v * dt; }
+      vel[key] = v;
+      return (press[key] = x);
+    };
 
     const scene = (W: number, H: number, t: number) => {
       const cx = W * 0.5, cy = H * 0.5;
@@ -177,7 +189,9 @@ export default function KeycapCanvas({ className }: { className?: string }) {
         const typing = (idx === cur || idx === cur2) && ph < 0.4 ? 1 : 0;
         const prev = press['c' + idx] || 0;
         const p = ease('c' + idx, Math.max(clickP, typing), clickP >= 1 ? 0.6 : 0.38);
-        const lift = ease('l' + idx, idx === hotIdx ? 1 : 0, 0.25);
+        // the hovered key lifts fully and its neighbours follow a little, like jelly
+        const hd = hotIdx < 0 ? 9 : Math.abs(KEYS[hotIdx].c - K.c) + Math.abs(KEYS[hotIdx].r - K.r);
+        const lift = spring('l' + idx, hd === 0 ? 1 : hd === 1 ? 0.3 : hd === 2 ? 0.1 : 0);
         if (prev < 0.6 && p >= 0.6) {
           // the glyph pops out just above the cluster's top edge (oy - 12),
           // lined up with the pressed key, so it never floats across the rows behind it
@@ -191,7 +205,7 @@ export default function KeycapCanvas({ className }: { className?: string }) {
         }
         const wl = wt * 2.2 - (K.c + K.r) * 0.45, wave = wl > 0 && wl < 1 ? Math.sin(wl * Math.PI) * 11 : 0;
         const bob = Math.sin(t * 1.3 + idx * 0.9) * 0.6;
-        const h = 12 - 8 * p + wave + bob + lift * 4 * (1 - p);
+        const h = 12 - 8 * p + wave + bob + lift * 7 * (1 - p);
         drawKey(o, P, kx, ky, sx, u, h, lw, p);
         const tc = P(kx + sx / 2, ky + u / 2, h);
         legends.push({ x: tc[0], y: tc[1], lab: K.lab, fs: K.fs, iso: true, acc: p > 0.5 }); // pressed tops are lime

@@ -70,7 +70,10 @@ export default function SimpleHome() {
                   <span className="font-medium">{r.org}</span>
                   <span className="text-[14px] text-[#666]">{r.title}</span>
                 </span>
-                <span className="ml-auto shrink-0 text-right text-[13px] tabular-nums text-[#777]">{r.when}</span>
+                <span className="ml-auto flex shrink-0 flex-col text-right text-[13px] tabular-nums text-[#777]">
+                  <span>{r.when}</span>
+                  <span className="text-[12px] italic text-[#999]">{r.location}</span>
+                </span>
               </li>
             ))}
           </ul>
