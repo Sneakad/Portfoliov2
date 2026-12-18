@@ -45,11 +45,16 @@
   --radius-xl: calc(var(--radius) + 4px);
 
   /* Dither home tokens */
-  --color-ink: #111110;
-  --color-paper: #F1F0EA;
+  /* Colours point at :root vars so html[data-theme] can swap them (see bottom). */
+  --color-ink: var(--ink);
+  --color-paper: var(--paper);
+  --color-night: var(--night);
+  --color-snow: var(--snow);
+  --color-line: var(--line);
+  --color-coal: #111110;
   --color-acc: var(--acc);
-  --color-body: #3A3934;
-  --color-muted-ink: #57564F;
+  --color-body: var(--body);
+  --color-muted-ink: var(--muted-ink);
   --font-pixel: var(--font-geist-pixel-square), var(--font-geist-mono), monospace;
 }
 
@@ -58,6 +63,12 @@
   --acc: #C5FA6E;
   --ink: #111110;
   --paper: #F1F0EA;
+  --night: #111110;   /* dark blocks: contact, strips, primary buttons */
+  --snow: #F1F0EA;    /* text on dark blocks */
+  --line: #111110;    /* hairline borders */
+  --body: #3A3934;
+  --muted-ink: #57564F;
+  --coal: #111110;    /* always-dark text, e.g. on lime */
   --radius: 0.625rem;
   --background: oklch(1 0 0);
   --foreground: oklch(0.145 0 0);
@@ -188,84 +199,6 @@
     min-height: 100vh;
   }
   
-  /* Cursor styles (old custom cursor — no longer mounted) */
-  
-  .cursor {
-    position: absolute;
-    background: #FF6B35;
-    width: 16px;
-    height: 16px;
-    border-radius: 100%;
-    z-index: 100001;
-    transition: 0.5s cubic-bezier(0.75, -1.27, 0.3, 2.33) transform,
-        0.5s cubic-bezier(0.75, -1.27, 0.3, 2.33) opacity;
-    user-select: none;
-    pointer-events: none;
-    transform: scale(1);
-  }
-
-  .cursor.active {
-    opacity: 1;
-    transform: scale(6);
-    background: rgba(255, 68, 0, 0.348);
-    transition: 0.25s cubic-bezier(0.25, 0.46, 0.45, 0.94) transform,
-        0.25s cubic-bezier(0.25, 0.46, 0.45, 0.94) opacity;
-  }
-
-  .cursor.hover {
-    opacity: 1;
-    transform: scale(1.5);
-    transition: 0.5s cubic-bezier(0.75, -1.27, 0.3, 2.33) transform,
-        0.5s cubic-bezier(0.75, -1.27, 0.3, 2.33) opacity;
-  }
-
-  .cursor::before {
-    content: "View Project";
-    width: 100%;
-    height: 100%;
-    position: absolute;
-    font-size: 2px;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border-radius: 100%;
-    opacity: 0;
-    color: #fff;
-    transition: opacity 0.1s ease-out;
-  }
-
-  .cursor.active::before {
-    opacity: 1;
-  }
-
-  .cursor-follower {
-    position: absolute;
-    width: 40px;
-    height: 40px;
-    border-radius: 100%;
-    z-index: 100000;
-    background-color: rgba(255, 107, 53, 0.7);
-    transition: 0.5s cubic-bezier(0.75, -1.27, 0.3, 2.33) transform,
-        0.5s cubic-bezier(0.75, -1.27, 0.3, 2.33) opacity,
-        0.5s cubic-bezier(0.75, -1.27, 0.3, 2.33) background;
-    user-select: none;
-    pointer-events: none;
-    transform: translate(4px, 4px);
-  }
-
-  .cursor-follower.active {
-    opacity: 0.3;
-    transform: scale(0);
-  }
-
-  .cursor-follower.hover {
-    opacity: 0.5;
-    transform: scale(1.2);
-  }
-  
   /* Video Mask Section styles */
   .video-mask-main {
     margin-bottom: 100vh;
@@ -362,3 +295,103 @@ html[data-mode="simple"] body { background: #ffffff; }
 .gh-l4 { background: #3E7A12; }
 /* hovered day in the contribution graph */
 .gh-grid [data-d]:hover { outline: 2px solid var(--ink); outline-offset: 1px; position: relative; z-index: 1; }
+
+/* =====================================================================
+   Dark theme (default). The <head> script sets html[data-theme] before paint.
+   These rules sit outside @layer on purpose, so they beat Tailwind utilities
+   without needing !important. Light mode is untouched.
+   Keep THEME in lib/dither.ts in sync.
+   ===================================================================== */
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --acc: #C5FA6E;
+  --ink: #ECEBE4;
+  --paper: #141415;
+  --night: #1A1A1C;
+  --snow: #ECEBE4;
+  --line: #3A3A37;
+  --body: #BAB9B1;
+  --muted-ink: #94938B;
+  --border: #2C2C2E;
+  --ring: #77766F;
+  /* the header CTA is lime in dark, so its lift shadow is light */
+  --hire-shadow: var(--ink);
+}
+
+html[data-theme="dark"] ::selection { color: var(--coal); }
+
+/* Header CTA goes lime in dark (a near-black button vanishes on a near-black page). */
+html[data-theme="dark"] [data-hire] { background-color: var(--acc); color: var(--coal); }
+html[data-theme="dark"] [data-hire] .bg-acc { background-color: var(--coal); }
+/* Simple's "Go 8-bit" button body turns light in dark, so its label goes dark. */
+html[data-theme="dark"] [data-mode-toggle="simple"] { color: var(--coal); }
+
+/* Hard offset shadows glow lime instead of a pale block. */
+html[data-theme="dark"] .lift-card:hover { box-shadow: 8px 8px 0 var(--acc); }
+html[data-theme="dark"] .lift-btn:hover,
+html[data-theme="dark"] .lift-btn-dark:hover { box-shadow: 5px 5px 0 var(--acc); }
+/* Primary CTA is lime in dark, like the header button; dark text comes from the lime rule below. */
+html[data-theme="dark"] .lift-btn-primary { background-color: var(--acc); border-color: var(--acc); }
+html[data-theme="dark"] .lift-btn-primary:hover { box-shadow: 5px 5px 0 var(--muted-ink); }
+/* Lime "Send" button: a lime shadow under lime vanishes, so use the muted grey. */
+html[data-theme="dark"] .lift-btn-dark.bg-acc:hover { box-shadow: 5px 5px 0 var(--muted-ink); }
+
+/* Cards sit one step above the page with a visible edge; their title strip is a lighter bar. */
+html[data-theme="dark"] .lift-card { background-color: #1B1B1D; border-color: #4A4A46; }
+html[data-theme="dark"] .lift-card > .bg-night { background-color: #2A2A2D; border-bottom: 1px solid #4A4A46; color: var(--snow); }
+html[data-theme="dark"] .lift-card .border-line { border-color: #3A3A37; }
+
+/* Secondary buttons (GitHub, LinkedIn, phase arrows): raised fill + readable outline. */
+html[data-theme="dark"] .lift-btn:not(.lift-btn-primary) { background-color: #1F1F21; border-color: #5E5E59; color: var(--ink); }
+html[data-theme="dark"] .lift-btn:not(.lift-btn-primary):hover { border-color: #8A8981; }
+
+/* Dark blocks need an edge on a dark page. */
+html[data-theme="dark"] section.bg-night,
+html[data-theme="dark"] footer.bg-night { box-shadow: inset 0 1px 0 var(--line); }
+
+/* GitHub graph */
+html[data-theme="dark"] .gh-l0 { background: #2A2A2C; }
+html[data-theme="dark"] .gh-l1 { background: repeating-conic-gradient(var(--acc) 0 25%, #2A2A2C 0 50%) 0 0 / 4px 4px; }
+html[data-theme="dark"] .gh-l3 { background: repeating-conic-gradient(#5C9A24 0 25%, var(--acc) 0 50%) 0 0 / 4px 4px; }
+html[data-theme="dark"] .gh-l4 { background: #5C9A24; }
+
+/* ---- Simple view in dark: remap its fixed greys ---- */
+html[data-theme="dark"][data-mode="simple"] body { background: var(--paper); }
+html[data-theme="dark"] .bg-white { background-color: var(--paper); }
+html[data-theme="dark"] .bg-white\/85 { background-color: rgb(20 20 21 / .85); }
+html[data-theme="dark"] .bg-\[\#FAFAFA\] { background-color: #212123; }
+html[data-theme="dark"] :is(.md\:bg-\[\#F6F6F6\], .bg-\[\#F1F1F1\], .bg-\[\#ECECE6\], .md\:bg-\[\#E9E8E0\]) { background-color: #242426; }
+html[data-theme="dark"] .hover\:bg-\[\#F4F4F4\]:hover { background-color: #28282A; }
+html[data-theme="dark"] :is(.border-\[\#EAEAEA\], .border-\[\#EEEEEE\], .border-\[\#E5E5E5\], .border-\[\#F0F0F0\]) { border-color: #313133; }
+html[data-theme="dark"] :is(.border-\[\#EAEAEA\], .border-\[\#EEEEEE\], .border-\[\#E5E5E5\], .border-\[\#F0F0F0\]):is(.hover\:border-ink:hover, .group:hover .group-hover\:border-ink) { border-color: var(--ink); }
+html[data-theme="dark"] .text-\[\#444\] { color: #BDBCB4; }
+html[data-theme="dark"] .text-\[\#555\] { color: #A9A89F; }
+html[data-theme="dark"] .text-\[\#666\] { color: #9A9991; }
+html[data-theme="dark"] :is(.text-\[\#777\], .text-\[\#888\]) { color: #8A8981; }
+html[data-theme="dark"] :is(.text-\[\#999\], .text-\[\#AAA\], .text-\[\#BBBBBB\]) { color: #76756E; }
+html[data-theme="dark"] .hover\:border-ink:hover { border-color: var(--ink); }
+/* Simple primary buttons (bg-night text-white) flip to light so they still read as primary. */
+html[data-theme="dark"] .bg-night.text-white:not(:hover) { background-color: var(--snow); color: var(--coal); }
+html[data-theme="dark"] .bg-night.text-white:not(:hover) * { color: var(--coal); }
+/* The grey remaps above are unlayered, so re-assert the hover text utilities after them. */
+html[data-theme="dark"] :is(.hover\:text-ink:hover, .group:hover .group-hover\:text-ink) { color: var(--ink); }
+
+/* Lime always carries dark text, whatever the element's own text colour. Keep last. */
+html[data-theme="dark"] :is(.bg-acc, .row-hover:hover, .u-link:hover, .hover\:bg-acc:hover, .group:hover .group-hover\:bg-acc, .lift-btn-primary, [data-hire]),
+html[data-theme="dark"] :is(.bg-acc, .row-hover:hover, .u-link:hover, .hover\:bg-acc:hover, .group:hover .group-hover\:bg-acc, .lift-btn-primary, [data-hire]) * { color: var(--coal); }
+
+/* Lenis does the smooth scrolling; CSS smooth scrolling on top of it makes the two fight. */
+html.lenis, html.lenis body { height: auto; }
+html.lenis { scroll-behavior: auto; }
+[tabindex="-1"]:focus { outline: none; }
+
+/* ---- Theme toggle ---- */
+.theme-ico { transition: transform .3s cubic-bezier(.2, .8, .2, 1), opacity .2s ease; }
+html[data-theme="dark"] .theme-ico-sun, html:not([data-theme="dark"]) .theme-ico-moon { opacity: 0; transform: rotate(-90deg) scale(.6); }
+@media (prefers-reduced-motion: reduce) { .theme-ico { transition: none; } }
+
+/* ---- Glow Arrow cursor (components/GlowArrowCursor.tsx) ----
+   Only on fine pointers, where the component adds html.cur-on. Text fields keep the I-beam. */
+html.cur-on, html.cur-on * { cursor: none !important; }
+html.cur-on :is(input:not([type=button]):not([type=submit]):not([type=checkbox]):not([type=radio]):not([type=range]), textarea, [contenteditable=""], [contenteditable=true]) { cursor: text !important; }
+#site-cursor { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 2147483646; transition: opacity .15s; }

@@ -6,9 +6,9 @@ import type { WinKind } from '@/components/home/WinIcon';
 
 export const site = {
   name: 'Aditya Mondal',
-  status: 'Open to work · Software Engineer · AI',
-  headline: 'Software engineer shipping full-stack products, with a focus on',
-  headlineHighlight: 'generative AI',
+  status: 'Open to work',
+  headline: 'I design, build and ship',
+  headlineHighlight: 'AI products',
   location: 'India, IST',
   resumeUrl: '#resume', // [PDF LINK], e.g. '/aditya-mondal-resume.pdf' in /public
   showResume: false, // résumé buttons hidden for now; set true (with a real resumeUrl) to show them again
@@ -29,12 +29,11 @@ export interface TimelineSegment {
 }
 
 export const timeline: TimelineSegment[] = [
-  { from: 2022.0, to: 2023.0, label: 'Supista', readout: '05 · 2022 — Software Developer Intern, Supista' },
-  { from: 2023.0, to: 2023.4, label: 'GeeksforGeeks', readout: '04 · 2023 — Technical Content Writer, GeeksforGeeks' },
-  { from: 2023.4, to: 2024.0, label: 'Boringmarketing', readout: '03 · 2023 – 2024 — Software Developer, Boringmarketing' },
-  { from: 2024.0, to: 2025.0, label: 'OtherwiseAI', readout: '02 · 2024 – 2025 — Software Developer, OtherwiseAI' },
-  { from: 2025.0, to: 2026.75, label: 'Miivo AI', readout: '01 · 2025 – Sep 2026 — Software Engineer, Miivo AI' },
-  { from: 2026.75, to: 2027.0, label: 'Next →', readout: 'Next — Software Engineer · AI Engineer, your team?' },
+  { from: 2022.0, to: 2023.0, label: 'Supista', readout: '04 · 2022 · Software Developer Intern, Supista' },
+  { from: 2023.0, to: 2023.4, label: 'GeeksforGeeks', readout: '03 · 2023 · Technical Content Writer, GeeksforGeeks' },
+  { from: 2023.4, to: 2024.0, label: 'Boringmarketing', readout: '02 · 2023 - 2024 · Software Developer, Boringmarketing' },
+  { from: 2024.0, to: 2026.75, label: 'Miivo AI', readout: '01 · 2024 - 2026 · Software Engineer, Miivo AI' },
+  { from: 2026.75, to: 2027.0, label: 'Next →', readout: 'Next · Software Engineer · AI Engineer, your team?' },
 ];
 
 /**
@@ -46,15 +45,13 @@ export interface Role { n: string; when: string; title: string; org: string; kin
 
 // Newest first. Hackathons live in the Wins section, not here.
 export const roles: Role[] = [
-  { n: '01', when: '2025 — Sep 2026', title: 'Software Engineer', org: 'Miivo AI', kind: 'Full-time',
+  { n: '01', when: '2024 - 2026', title: 'Software Engineer', org: 'Miivo AI', kind: 'Full-time',
     logo: { src: '/company_logos/miivo-dark.svg', tile: 'dark', w: 70, h: 25, bg: '#006D3F' } },
-  { n: '02', when: '2024 — 2025', title: 'Software Developer', org: 'OtherwiseAI', kind: 'Full-time',
-    logo: { src: '/company_logos/otherwiselogo-dark.svg', tile: 'light', w: 222, h: 60, mark: '/company_logos/otherwise-mark.svg' } },
-  { n: '03', when: '2023 — 2024', title: 'Software Developer', org: 'Boringmarketing', kind: 'Full-time',
+  { n: '02', when: '2023 - 2024', title: 'Software Developer', org: 'Boringmarketing', kind: 'Full-time',
     logo: { src: '/company_logos/boringmarketing_logo.jpg', tile: 'cover', w: 200, h: 200 } },
-  { n: '04', when: '2023', title: 'Technical Content Writer', org: 'GeeksforGeeks', kind: 'Part-time',
+  { n: '03', when: '2023', title: 'Technical Content Writer', org: 'GeeksforGeeks', kind: 'Part-time',
     logo: { src: '/company_logos/geeksforgeeks_logo.jpg', tile: 'cover', w: 200, h: 200 } },
-  { n: '05', when: '2022', title: 'Software Developer Intern', org: 'Supista', kind: 'Internship',
+  { n: '04', when: '2022', title: 'Software Developer Intern', org: 'Supista', kind: 'Internship',
     logo: { src: '/company_logos/supista_logo.jpg', tile: 'cover', w: 200, h: 200 } },
 ];
 
@@ -90,7 +87,7 @@ export interface HomeProject {
   badge?: string;
   description: string;
   stack: string;
-  live: string;
+  live?: string; // leave out when there is no public link; the Live buttons then disappear
   code?: string; // [LINK]
   coverLabel: string;
   image: string; // screenshot in /public, shown in Simple view
@@ -101,13 +98,13 @@ export const homeProjects: HomeProject[] = [
   {
     n: '01', id: 'moneysense', slug: 'money', name: 'Moneysense', tag: 'Investing · AI',
     description: 'A value-investing platform that grades any stock across 9 pillars, works out what it’s really worth and explains the business in plain language.',
-    stack: 'Next.js · TypeScript · PostgreSQL · Prisma · OpenAI', live: 'https://www.moneyssense.com/',
+    stack: 'Next.js · TypeScript · PostgreSQL · Prisma · OpenAI',
     coverLabel: 'Scattered data points settle into a company’s yearly revenue bars, then a fair-value line is drawn across them',
     image: '/moneyssense.jpg',
     detail: {
       caption: 'Raw financials settle into a company’s revenue by year, then a fair-value line is drawn across it.',
       play: 'Point at a bar to inspect that year; click to load another stock.',
-      meta: [{ k: 'Role', v: '[YOUR ROLE]' }, { k: 'Timeline', v: '[DATES]' }, { k: 'Stack', v: 'Next.js · PostgreSQL · Prisma · OpenAI' }, { k: 'Status', v: 'Live · 6,000+ investors' }],
+      meta: [{ k: 'Role', v: '[YOUR ROLE]' }, { k: 'Timeline', v: '[DATES]' }, { k: 'Stack', v: 'Next.js · PostgreSQL · Prisma · OpenAI' }, { k: 'Status', v: '6,000+ investors' }],
       problem: 'Picking stocks well means digging through years of filings, ratios and valuation models: work most people never get round to. Moneysense does the digging: it grades a company on what matters, estimates what it’s actually worth, and explains the business in plain language, so anyone can invest with confidence.',
       features: [
         { t: '9-pillar grades', b: 'Every company is graded A–F across 9 pillars (profitability, growth, financial health, management quality and more), so strengths and red flags show at a glance.' },
@@ -122,7 +119,7 @@ export const homeProjects: HomeProject[] = [
         { feature: 'Ratings & notes', link: { to: 'Save rating', back: 'Your list' }, backend: ['Server action · Prisma'], out: { to: 'Read / write' }, service: 'PostgreSQL' },
         { feature: 'Upgrade to PRO', link: { to: 'Checkout', back: 'PRO unlocked' }, backend: ['Better Auth · Stripe plugin'], out: { to: 'Subscription', back: 'Webhook' }, service: 'Stripe' },
       ],
-      outcome: [{ k: '6,000+', v: 'investors use it · 4.8/5 rating' }, { k: '70K+', v: 'stocks analysed' }],
+      outcome: [{ k: '6,000+', v: 'investors use it' }, { k: '70K+', v: 'stocks analysed' }],
     },
   },
   {
@@ -214,16 +211,9 @@ export const wins: { kind: WinKind; badge: string; title: string; body: string; 
   { kind: 'blocks', badge: '2 awards', title: 'Web3 Infinity', body: 'Decentralized Storage Infrastructure winner + Community Choice Award for Storz, encrypted file storage on IPFS.', iconLabel: 'Pixel-art cluster of storage blocks' },
 ];
 
-// Shown right under the hero. Edit freely — principles 02/03 are written from your projects; make sure they sound like you.
+// About me: shown in the hero, the Simple view's About and llms.txt. Plain facts, no adjectives.
 export const howIWork = {
-  title: 'Hi, I’m Aditya.',
-  intro: 'A creative software developer specializing in AI-integrated web applications. I deliver seamless, user-friendly and impactful solutions by combining advanced AI capabilities with innovative design.',
-  now: '[ADD: what you’re building or learning right now]',
-  principles: [
-    { t: 'AI-integrated web apps', b: 'Full-stack products with AI built in, from data model and API to UI and deploy. Shipped at Miivo AI, OtherwiseAI and Boringmarketing.' },
-    { t: 'Seamless and user-friendly', b: 'Interfaces people understand on first use. I design the UI I build, so it feels right before it ships.' },
-    { t: 'Impactful by design', b: 'Advanced AI where it earns its place: grounded in real data, with a sensible fallback when the model gets it wrong.' },
-  ],
+  intro: 'I’m a full-stack AI engineer with a product mindset. Turning rough ideas into products people use is my favourite work, from planning and design to the backend, the AI and the launch. Currently looking for a team that needs someone to own all of that end to end.',
 };
 
 export const stack = [
@@ -234,6 +224,37 @@ export const stack = [
   { k: 'Data', v: 'PostgreSQL · MongoDB · Prisma · Drizzle · Firebase · IPFS' },
   { k: 'Tooling', v: 'Turborepo · Monorepos' },
   { k: 'Bonus', v: 'Figma: I can design the UI I build' },
+];
+
+// Skills section (right after Experience). Each `icon` is drawn in components/home/Skills.tsx, all in the text colour.
+export type SkillIconKey =
+  | 'typescript' | 'javascript' | 'python' | 'cplusplus' | 'sql'
+  | 'llm' | 'agent' | 'tool' | 'mcp' | 'rag' | 'vector' | 'rerank' | 'evals'
+  | 'node' | 'express' | 'fastapi' | 'pydantic' | 'next' | 'react' | 'rest' | 'webhook'
+  | 'postgres' | 'mongodb' | 'prisma' | 'drizzle'
+  | 'git' | 'docker' | 'cicd' | 'gcp' | 'pytest';
+export interface SkillGroup { group: string; items: { name: string; icon: SkillIconKey }[] }
+
+export const skills: SkillGroup[] = [
+  { group: 'Languages', items: [
+    { name: 'TypeScript', icon: 'typescript' }, { name: 'JavaScript', icon: 'javascript' }, { name: 'Python', icon: 'python' },
+    { name: 'C++', icon: 'cplusplus' }, { name: 'SQL', icon: 'sql' },
+  ] },
+  { group: 'AI & LLMs', items: [
+    { name: 'LLM APIs', icon: 'llm' }, { name: 'AI Agents', icon: 'agent' }, { name: 'Tool Calling', icon: 'tool' }, { name: 'MCP', icon: 'mcp' },
+    { name: 'RAG', icon: 'rag' }, { name: 'Vector Search', icon: 'vector' }, { name: 'Reranking', icon: 'rerank' }, { name: 'LLM Evals', icon: 'evals' },
+  ] },
+  { group: 'Backend & Web', items: [
+    { name: 'Node.js', icon: 'node' }, { name: 'Express.js', icon: 'express' }, { name: 'FastAPI', icon: 'fastapi' }, { name: 'Pydantic', icon: 'pydantic' },
+    { name: 'Next.js', icon: 'next' }, { name: 'React.js', icon: 'react' }, { name: 'REST APIs', icon: 'rest' }, { name: 'Webhooks', icon: 'webhook' },
+  ] },
+  { group: 'Databases & ORMs', items: [
+    { name: 'PostgreSQL', icon: 'postgres' }, { name: 'MongoDB', icon: 'mongodb' }, { name: 'Prisma', icon: 'prisma' }, { name: 'Drizzle ORM', icon: 'drizzle' },
+  ] },
+  { group: 'DevOps & Cloud', items: [
+    { name: 'Git', icon: 'git' }, { name: 'Docker', icon: 'docker' }, { name: 'CI/CD', icon: 'cicd' },
+    { name: 'Google Cloud (GCP)', icon: 'gcp' }, { name: 'pytest', icon: 'pytest' },
+  ] },
 ];
 
 // "How I build": one feature from messy idea to production, in five phases.
@@ -254,28 +275,28 @@ export const signalPath = {
       k: 'Design',
       line: 'Shape the data, the API and the screens before writing much code.',
       out: 'a schema, an API contract and wireframes',
-      tools: ['Data modelling', 'API design', 'System design', 'MongoDB', 'SQL', 'Figma'],
+      tools: ['Data modelling', 'API design', 'System design'],
       ai: ['Prompt & tool design'],
     },
     {
       k: 'Build',
       line: 'The whole stack: UI, backend, and the AI that sits between them.',
       out: 'a working product, end to end',
-      tools: ['TypeScript', 'React', 'Next.js', 'Node.js', 'Express', 'Tailwind'],
-      ai: ['Vercel AI SDK', 'LangChain', 'RAG', 'Embeddings', 'Tool calling', 'MCP'],
+      tools: [], // the stack itself lives in the Skills section
+      ai: ['RAG', 'Embeddings', 'Tool calling', 'MCP'],
     },
     {
       k: 'Harden',
       line: 'Make it reliable. Nothing ships on vibes.',
       out: 'tests and scores, not feelings',
-      tools: ['Testing', 'Queues & retries', 'Durable workflows', 'Inngest', 'Auth & validation'],
+      tools: ['Testing', 'Queues & retries', 'Durable workflows', 'Auth & validation'],
       ai: ['Evals', 'Guardrails', 'Structured outputs', 'Human-in-the-loop'],
     },
     {
       k: 'Ship',
       line: 'Deploy it, watch it, and keep it fast and cheap.',
       out: 'a live URL with dashboards behind it',
-      tools: ['Vercel', 'GCP', 'AWS', 'Docker', 'CI/CD', 'Observability'],
+      tools: ['CI/CD', 'Observability'],
       ai: ['Tracing', 'Cost & latency budgets'],
     },
   ],

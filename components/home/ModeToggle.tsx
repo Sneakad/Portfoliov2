@@ -2,7 +2,8 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { BAYER, INK, prefersReducedMotion, rand, readAccent } from '@/lib/dither';
+import { CaseSensitive } from 'lucide-react';
+import { BAYER, INK, THEME, isDark, onTheme, prefersReducedMotion, rand, readAccent } from '@/lib/dither';
 import { MODE_KEY as KEY } from '@/lib/mode';
 
 export type SiteMode = 'dither' | 'simple';
@@ -38,8 +39,9 @@ function AsciiWipe({ onCovered, onDone }: { onCovered: () => void; onDone: () =>
     cv.width = W * dpr; cv.height = H * dpr;
     ctx.scale(dpr, dpr);
     const cs = getComputedStyle(document.documentElement);
-    const ink = cs.getPropertyValue('--ink').trim() || '#111110';
-    const paper = cs.getPropertyValue('--paper').trim() || '#F1F0EA';
+    let ink = cs.getPropertyValue('--ink').trim() || '#111110';
+    let paper = cs.getPropertyValue('--paper').trim() || '#F1F0EA';
+    if (isDark()) [ink, paper] = [paper, ink]; // dark theme: dark screen, light glyphs
     const acc = cs.getPropertyValue('--acc').trim() || '#C5FA6E';
     const mono = cs.getPropertyValue('--font-geist-mono').trim() || 'monospace';
     const cw = 12, ch = 18, cols = Math.ceil(W / cw), rows = Math.ceil(H / ch);
@@ -115,6 +117,16 @@ function SoftReveal({ x, y, onCovered, onDone }: { x: number; y: number; onCover
 }
 
 
+/** Simple view icon: a clean "Aa", i.e. the plain, easy-to-read version. */
+const ReaderIcon = () => <CaseSensitive aria-hidden="true" width={22} height={22} strokeWidth={2} />;
+
+/** 8-bit icon: a pixelated "Aa" (10x7 grid, 2px per pixel), the pixel twin of the Simple view's smooth "Aa". */
+const PixelIcon = () => (
+  <svg width="20" height="14" viewBox="0 0 10 7" fill="currentColor" shapeRendering="crispEdges" aria-hidden="true">
+    <path d="M1 0h3v1H1zM0 1h1v6H0zM4 1h1v6H4zM1 3h3v1H1zM7 2h2v1H7zM9 2h1v5H9zM6 3h1v3H6zM7 6h2v1H7z" />
+  </svg>
+);
+
 // The button body is drawn as dither pixels; this much canvas spills past the button so pixels can scatter out.
 const BLEED = 10;
 
@@ -134,6 +146,7 @@ function DitherBody({ active }: { active: boolean }) {
     const pal = [INK, readAccent(cv), INK];
     const cell = 2, pad = BLEED / cell;
     let raf = 0, k = 0, img: ImageData | null = null, lastStep = -1, rest = false;
+    const offTheme = onTheme(() => { rest = false; lastStep = -1; });
     let cssW = cv.clientWidth, cssH = cv.clientHeight;
     const ro = new ResizeObserver(([en]) => { cssW = en.contentRect.width; cssH = en.contentRect.height; rest = false; });
     ro.observe(cv);
@@ -144,6 +157,7 @@ function DitherBody({ active }: { active: boolean }) {
       k += ((on.current ? 1 : 0) - k) * (on.current ? 0.2 : 0.14);
       if (!on.current && k < 0.02) k = 0;
       if (k === 0 && rest) return; // solid and already drawn
+      pal[0] = pal[2] = THEME.dark ? THEME.fg : INK; // light body on a dark page
       const t = (now - t0) / 1000, step = Math.floor(t * 24); // flicker at ~24fps, not the display rate
       if (k > 0 && step === lastStep) return;
       lastStep = step;
@@ -190,7 +204,7 @@ function DitherBody({ active }: { active: boolean }) {
       rest = k === 0;
     };
     raf = requestAnimationFrame(tick);
-    return () => { cancelAnimationFrame(raf); ro.disconnect(); };
+    return () => { cancelAnimationFrame(raf); ro.disconnect(); offTheme(); };
   }, []);
 
   return (
@@ -206,9 +220,10 @@ function DitherBody({ active }: { active: boolean }) {
 /**
  * Navbar switch between the dithered site and the Simple view. Each header renders its own,
  * so `from` is the view it sits in.
- * - In the dithered header it's a plain nav button (accent fill on hover, like the other links).
- * - In the Simple header it's a small ink block whose edges crumble into dither on hover;
- *   the middle stays solid so the label is always readable.
+ * Both are square icon buttons, like the theme switch next to them.
+ * - In the dithered header: a page icon on a plain box (accent fill on hover, like the other links).
+ * - In the Simple header: a pixel icon on a small ink block whose edges crumble into dither on
+ *   hover; the middle stays solid so the icon is always readable.
  */
 export default function ModeToggle({ from }: { from: SiteMode }) {
   const [hover, setHover] = useState(false);
@@ -242,11 +257,13 @@ export default function ModeToggle({ from }: { from: SiteMode }) {
           type="button"
           onClick={toggle}
           {...hoverProps}
+          data-mode-toggle="simple"
           aria-label="Go 8-bit: switch to the pixel-art version of the site"
-          className="relative flex h-9 items-center px-3 font-mono text-[11px] uppercase tracking-[0.08em] text-paper outline-none focus-visible:outline-2 focus-visible:outline-offset-[6px] focus-visible:outline-acc"
+          title="Go 8-bit"
+          className="relative flex h-9 w-9 items-center justify-center font-mono text-[11px] uppercase tracking-[0.08em] text-snow outline-none focus-visible:outline-2 focus-visible:outline-offset-[6px] focus-visible:outline-acc"
         >
           <DitherBody active={crumbling} />
-          <span aria-hidden="true" className="relative whitespace-pre">Go 8-bit</span>
+          <span className="relative"><PixelIcon /></span>
         </button>
       ) : (
         <button
@@ -254,11 +271,11 @@ export default function ModeToggle({ from }: { from: SiteMode }) {
           type="button"
           onClick={toggle}
           aria-label="Switch to the simple, easy-to-read version of the site"
+          title="Simple view"
           // same lift as "Hire me" next to it: 3px up-left, 3px hard shadow
-          className="flex h-11 items-center border border-ink bg-paper px-2.5 font-mono text-xs sm:px-3 uppercase tracking-[0.06em] transition-[transform,box-shadow] duration-150 hover:-translate-x-[3px] hover:-translate-y-[3px] hover:bg-acc hover:shadow-[3px_3px_0_var(--ink)]"
+          className="flex h-11 w-11 items-center justify-center border border-line bg-paper text-ink transition-[transform,box-shadow] duration-150 hover:-translate-x-[3px] hover:-translate-y-[3px] hover:bg-acc hover:shadow-[3px_3px_0_var(--ink)]"
         >
-          <span aria-hidden="true" className="hidden sm:inline">Simple view</span>
-          <span aria-hidden="true" className="sm:hidden">Simple</span>
+          <ReaderIcon />
         </button>
       )}
       {wipe &&

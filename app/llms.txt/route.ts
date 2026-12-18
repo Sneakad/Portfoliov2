@@ -25,7 +25,7 @@ function body() {
     '',
     '## Projects',
     '',
-    ...homeProjects.map((p) => `- [${p.name}](${projectUrl(p)}): ${p.description} Stack: ${p.stack}. Live: ${p.live}${p.code ? `. Code: ${p.code}` : ''}`),
+    ...homeProjects.map((p) => `- [${p.name}](${projectUrl(p)}): ${p.description} Stack: ${p.stack}${p.live ? `. Live: ${p.live}` : ''}${p.code ? `. Code: ${p.code}` : ''}`),
     '',
     '## Awards',
     '',
@@ -34,10 +34,6 @@ function body() {
     '## Skills',
     '',
     ...stack.map((s) => `- ${s.k}: ${s.v}`),
-    '',
-    '## How I work',
-    '',
-    ...howIWork.principles.map((pr) => `- ${pr.t}: ${pr.b}`),
     '',
   ];
 

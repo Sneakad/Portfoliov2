@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
-import { BAYER, INK, PAPER, grey, prefersReducedMotion, readAccent } from '@/lib/dither';
+import { BAYER, INK, PAPER, THEME, glow, grey, onTheme, prefersReducedMotion, readAccent } from '@/lib/dither';
 
 export type WinKind = 'trophy' | 'medal' | 'blocks';
 
@@ -17,7 +17,7 @@ const trophy: Draw = (o, W, H, t, p) => {
     for (let i = 0; i < 12; i++) {
       const ph = (t * 0.85 + i * 0.083) % 1, dir = (i % 2 ? 1 : -1) * (0.5 + (i % 5) * 0.35);
       o.globalAlpha = p;
-      o.fillStyle = i % 3 === 0 ? '#000' : grey(0.5);
+      o.fillStyle = i % 3 === 0 ? grey(0.3) : '#000'; // dark confetti so it reads on paper
       o.fillRect(Math.round(cx + dir * ph * 16), Math.round(top + 2 - ph * 20 + ph * ph * 26), 2, 2);
       o.globalAlpha = 1;
     }
@@ -45,14 +45,20 @@ const medal: Draw = (o, W, H, t, p) => {
   const cx = W / 2, on = p > 0.01, cy = 33;
   const ang = on ? Math.sin(t * 3.2) * 0.38 * p : 0;
   o.save(); o.translate(cx, 2); o.rotate(ang); o.translate(-cx, -2);
+  // ribbons: solid lime + solid ink, each with an ink outline so they read on paper
+  o.strokeStyle = '#000'; o.lineWidth = 1; o.lineJoin = 'round';
   o.fillStyle = grey(0.5);
-  o.beginPath(); o.moveTo(cx - 10, 2); o.lineTo(cx - 3, 2); o.lineTo(cx + 2, cy - 12); o.lineTo(cx - 5, cy - 12); o.closePath(); o.fill();
-  o.fillStyle = grey(0.15);
+  o.beginPath(); o.moveTo(cx - 10, 2); o.lineTo(cx - 3, 2); o.lineTo(cx + 2, cy - 12); o.lineTo(cx - 5, cy - 12); o.closePath(); o.fill(); o.stroke();
+  o.fillStyle = '#000';
   o.beginPath(); o.moveTo(cx + 10, 2); o.lineTo(cx + 3, 2); o.lineTo(cx - 2, cy - 12); o.lineTo(cx + 5, cy - 12); o.closePath(); o.fill();
-  const g = o.createRadialGradient(cx - 5, cy - 6, 1, cx, cy, 16);
-  g.addColorStop(0, grey(0.6)); g.addColorStop(0.6, grey(0.3)); g.addColorStop(1, grey(0.05));
+  // disc: lime face shading to ink at the rim, ink outline, ink numeral (ink on lime is high contrast)
+  const g = o.createRadialGradient(cx - 4, cy - 5, 1, cx, cy, 16);
+  g.addColorStop(0, grey(0.5)); g.addColorStop(0.55, grey(0.45)); g.addColorStop(1, grey(0.12));
   o.fillStyle = g; o.beginPath(); o.arc(cx, cy, 15, 0, Math.PI * 2); o.fill();
-  o.fillStyle = '#fff'; o.font = '800 17px sans-serif'; o.textAlign = 'center'; o.textBaseline = 'middle';
+  o.lineWidth = 1.5; o.beginPath(); o.arc(cx, cy, 15, 0, Math.PI * 2); o.stroke();
+  o.fillStyle = grey(0.5); o.beginPath(); o.arc(cx, cy, 10, 0, Math.PI * 2); o.fill();
+  // dark theme: black maps to the light shape colour, so the numeral uses a red marker that stays dark on lime
+  o.fillStyle = THEME.dark ? '#f00' : '#000'; o.font = '900 18px sans-serif'; o.textAlign = 'center'; o.textBaseline = 'middle';
   o.fillText('2', cx, cy + 1);
   o.restore();
   if (on) {
@@ -62,8 +68,8 @@ const medal: Draw = (o, W, H, t, p) => {
       const tw = Math.sin(t * 5 + i * 1.9);
       if (tw < 0.2) return;
       const r = Math.round(1 + tw * 2), x = cx + dx;
-      o.fillStyle = i % 2 ? '#000' : grey(0.5);
-      o.fillRect(x - r, y, r * 2 + 1, 1); o.fillRect(x, y - r, 1, r * 2 + 1);
+      o.fillStyle = '#000'; // ink: lime sparkles vanish on paper
+      o.fillRect(x - r, y, r * 2 + 1, 2); o.fillRect(x, y - r, 2, r * 2 + 1);
     });
   }
 };
@@ -94,7 +100,7 @@ const blocks: Draw = (o, W, H, t, p) => {
 
 const DRAW: Record<WinKind, Draw> = { trophy, medal, blocks };
 
-/** Dithered win icon: still at rest, animates while its card is hovered. */
+/** Dithered win icon: still at rest, animates while `active` is set (its card is hovered or on screen). */
 export default function WinIcon({ kind, active, label }: { kind: WinKind; active: boolean; label: string }) {
   const ref = useRef<HTMLCanvasElement>(null);
   const activeRef = useRef(active);
@@ -110,27 +116,38 @@ export default function WinIcon({ kind, active, label }: { kind: WinKind; active
     let img: ImageData | null = null, p = 0, ct = 0, last = 0, raf = 0, drawn = false;
 
     const render = () => {
-      const cell = 4;
+      const cell = 2, sc = 4 / cell; // finer dots (was 4 CSS px); the drawing is scaled up to match
       const W = Math.max(8, Math.round(cv.clientWidth / cell)), H = Math.max(8, Math.round(cv.clientHeight / cell));
       if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; img = null; }
       if (off.width !== W || off.height !== H) { off.width = W; off.height = H; }
       if (!img) img = ctx.createImageData(W, H);
       o.save();
       o.fillStyle = '#fff'; o.fillRect(0, 0, W, H);
-      DRAW[kind](o, W, H, ct, p);
+      o.scale(sc, sc);
+      DRAW[kind](o, W / sc, H / sc, ct, p);
       o.restore();
-      const src = o.getImageData(0, 0, W, H).data, d = img.data, pal = [INK, readAccent(cv), PAPER];
+      // slots: 0 = shape (drawn black), 1 = lime, 2 = ground (drawn white), 3 = red-marker text on lime.
+      // Dark: soft shapes on the dark ground (glow() shades them green); the marker text stays dark so it reads on lime.
+      const ACC = readAccent(cv);
+      const src = o.getImageData(0, 0, W, H).data, d = img.data;
+      const pal = THEME.dark ? [THEME.soft, ACC, THEME.bg, INK] : [INK, ACC, PAPER, INK];
       for (let y = 0; y < H; y++) {
         const br = BAYER[y & 7];
         for (let x = 0; x < W; x++) {
           const j = (y * W + x) * 4;
-          let q = Math.floor((src[j] / 255) * 2 + br[x & 7]);
-          if (q > 2) q = 2;
+          const v = src[j] / 255;
+          let q: number;
+          if (src[j] - src[j + 1] > 40) q = 3; // red marker (only drawn in dark)
+          else if (v <= 0.5) { q = Math.floor(v * 2 + br[x & 7]); if (q > 1) q = 1; } // ink ↔ lime: dither freely (high contrast)
+          else { // lime ↔ paper: narrow the speckle band so shapes keep a crisp edge
+            let tl = ((v - 0.5) * 2 - 0.5) * 3 + 0.5; tl = tl < 0 ? 0 : tl > 1 ? 1 : tl;
+            q = 1 + (tl + br[x & 7] >= 1 ? 1 : 0);
+          }
           const c = pal[q];
           d[j] = c[0]; d[j + 1] = c[1]; d[j + 2] = c[2]; d[j + 3] = 255;
         }
       }
-      ctx.putImageData(img, 0, 0);
+      ctx.putImageData(glow(img), 0, 0);
     };
 
     const tick = (now: number) => {
@@ -147,8 +164,9 @@ export default function WinIcon({ kind, active, label }: { kind: WinKind; active
       if (!drawn || on || moving) { render(); drawn = true; }
     };
     raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
+    const offTheme = onTheme(() => { drawn = false; }); // the loop is always running; just repaint
+    return () => { cancelAnimationFrame(raf); offTheme(); };
   }, [kind]);
 
-  return <canvas ref={ref} role="img" aria-label={label} className="block h-[220px] w-full border-b border-ink" style={{ imageRendering: 'pixelated' }} />;
+  return <canvas ref={ref} role="img" aria-label={label} className="block h-[220px] w-full border-b border-line" style={{ imageRendering: 'pixelated' }} />;
 }

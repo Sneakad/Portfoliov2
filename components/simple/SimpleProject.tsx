@@ -34,9 +34,11 @@ export default function SimpleProject({ p, next }: { p: HomeProject; next: HomeP
           <h1 className="text-4xl font-bold tracking-tight sm:text-5xl">{p.name}</h1>
           <p className="text-lg leading-relaxed text-[#444]">{p.description}</p>
           <div className="flex flex-wrap gap-2.5">
-            <a href={p.live} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 rounded-lg bg-ink px-4 py-2.5 text-sm font-medium text-white hover:bg-acc hover:text-ink">
-              Visit website <ArrowUpRight aria-hidden="true" className="h-4 w-4" />
-            </a>
+            {p.live && (
+              <a href={p.live} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 rounded-lg bg-night px-4 py-2.5 text-sm font-medium text-white hover:bg-acc hover:text-ink">
+                Visit website <ArrowUpRight aria-hidden="true" className="h-4 w-4" />
+              </a>
+            )}
             {p.code && (
               <a href={p.code} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 rounded-lg border border-[#E5E5E5] px-4 py-2.5 text-sm font-medium hover:border-ink">
                 Source code <ArrowUpRight aria-hidden="true" className="h-4 w-4" />
@@ -82,7 +84,7 @@ export default function SimpleProject({ p, next }: { p: HomeProject; next: HomeP
               ['Store', d.arch.store],
             ].map(([k, v], i, arr) => (
               <span key={k} className="flex items-center gap-2">
-                <span className={`rounded-lg border px-3 py-1.5 ${i === 1 ? 'border-ink bg-acc' : 'border-[#E5E5E5]'}`}>
+                <span className={`rounded-lg border px-3 py-1.5 ${i === 1 ? 'border-line bg-acc' : 'border-[#E5E5E5]'}`}>
                   <span className="text-[#777]">{k}:</span> <span className="font-medium">{v}</span>
                 </span>
                 {i < arr.length - 1 && <ArrowRight aria-hidden="true" className="h-4 w-4 text-[#AAA]" />}

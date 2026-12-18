@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { ArrowUpRight, FileText, Github, Linkedin, MessageCircle, Twitter } from 'lucide-react';
 import LogoMark from '@/components/home/LogoMark';
 import ModeToggle from '@/components/home/ModeToggle';
+import ThemeToggle from '@/components/home/ThemeToggle';
 import { site } from '@/data/home';
 
 export const SOCIALS = [
@@ -24,8 +25,20 @@ export function SimpleNav({ home = true }: { home?: boolean }) {
         <nav aria-label="Primary" className="flex items-center gap-1 text-sm text-[#555]">
           <a href={`${base}#s-about`} className="hidden rounded-md px-2.5 py-1.5 hover:bg-[#F4F4F4] hover:text-ink sm:block">About</a>
           <a href={`${base}#s-work`} className="hidden rounded-md px-2.5 py-1.5 hover:bg-[#F4F4F4] hover:text-ink sm:block">Work</a>
+          <a href={`${base}#s-skills`} className="hidden rounded-md px-2.5 py-1.5 hover:bg-[#F4F4F4] hover:text-ink sm:block">Skills</a>
           <a href={`${base}#s-projects`} className="hidden rounded-md px-2.5 py-1.5 hover:bg-[#F4F4F4] hover:text-ink sm:block">Projects</a>
           <a href={home ? '#s-contact' : '#s-contact'} className="rounded-md px-2.5 py-1.5 hover:bg-[#F4F4F4] hover:text-ink">Contact</a>
+          <a
+            href={site.github}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="GitHub (opens in a new tab)"
+            title="GitHub"
+            className="ml-1 flex h-9 w-9 items-center justify-center rounded-lg text-ink transition-colors hover:bg-[#F4F4F4]"
+          >
+            <Github aria-hidden="true" className="h-[18px] w-[18px]" strokeWidth={1.75} />
+          </a>
+          <ThemeToggle variant="simple" />
           <span className="ml-2.5">
             <ModeToggle from="simple" />
           </span>
@@ -65,7 +78,7 @@ export function SimpleFooter() {
           <li className="sm:col-span-2">
             <a
               href={site.resumeUrl}
-              className="group flex items-center gap-3 rounded-xl border border-ink bg-ink px-4 py-3 text-white transition-colors hover:bg-acc hover:text-ink"
+              className="group flex items-center gap-3 rounded-xl border border-line bg-night px-4 py-3 text-white transition-colors hover:bg-acc hover:text-ink"
             >
               <FileText aria-hidden="true" className="h-5 w-5" strokeWidth={1.75} />
               <span className="text-[15px] font-medium">Download résumé</span>

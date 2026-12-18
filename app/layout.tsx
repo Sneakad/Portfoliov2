@@ -3,7 +3,8 @@ import { GeistMono, GeistPixelSquare, GeistSans } from "./fonts";
 import "./globals.css";
 import { ActiveSectionContextProvider } from "@/context/active-section-context";
 import LenisProvider from "@/components/LenisProvider";
-import { MODE_BOOT } from "@/lib/mode";
+import GlowArrowCursor from "@/components/GlowArrowCursor";
+import { MODE_BOOT, THEME_BOOT } from "@/lib/mode";
 import { site } from "@/data/home";
 import { SITE_URL, seo } from "@/data/seo";
 
@@ -65,11 +66,14 @@ export default function RootLayout({
       <head>
         {/* apply the saved Simple/Dither choice before first paint */}
         <script dangerouslySetInnerHTML={{ __html: MODE_BOOT }} />
+        {/* dark theme by default; the saved light choice applies before first paint */}
+        <script dangerouslySetInnerHTML={{ __html: THEME_BOOT }} />
       </head>
       <body className="bg-paper text-ink antialiased">
         <ActiveSectionContextProvider>
           <LenisProvider>{children}</LenisProvider>
         </ActiveSectionContextProvider>
+        <GlowArrowCursor />
       </body>
     </html>
   );

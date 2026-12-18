@@ -4,11 +4,11 @@
 // segment is lit in the accent. White dots on a black strip. Below, a panel shows the phase, what it produces, and the toolkit.
 import { useEffect, useRef, useState } from 'react';
 import { signalPath } from '@/data/home';
-import { BAYER, INK, WHITE, readAccent, hash, prefersReducedMotion } from '@/lib/dither';
+import { BAYER, THEME, WHITE, glow, hash, onTheme, prefersReducedMotion, readAccent } from '@/lib/dither';
 
 const NODES = [0.14, 0.33, 0.52, 0.71, 0.9];
 const AMP = [0.46, 0.3, 0.19, 0.1, 0.05, 0.03]; // stream half-width per segment (fraction of height)
-const N = 1100, TRAIL = 16, CELL = 3;
+const N = 2600, TRAIL = 24, CELL = 1.5; // finer, denser stream (was 1100 / 16 / 3px)
 const pad = (i: number) => String(i + 1).padStart(2, '0');
 
 // Text that dithers into its new value: each character dissolves ▓ → ▒ → ░, then resolves, staggered left
@@ -59,14 +59,14 @@ function Panel({ ph, n, live, onStep }: { ph: Phase; n: number; live?: boolean; 
   return (
     // side by side from lg: on tablets the left column is too narrow for the number row + arrows
     <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
-      <div className="flex flex-col gap-4 border-ink py-8 lg:border-r lg:pr-10">
+      <div className="flex flex-col gap-4 border-line py-8 lg:border-r lg:pr-10">
         {/* the arrows sit in the number row, which is the same height for every phase, so they never move */}
         <div className="flex items-end gap-4">
           <span className="font-pixel text-[88px] leading-[0.8] md:text-[112px]">{T(pad(n))}</span>
           <span className="pb-1 font-mono text-xs uppercase tracking-[0.14em] text-muted-ink">of 05</span>
           <div className="ml-auto flex gap-2 pb-0.5 font-mono text-sm">
-            <button onClick={() => onStep?.(-1)} aria-label="Previous phase" className="lift-btn border border-ink bg-paper px-3 py-1.5">←</button>
-            <button onClick={() => onStep?.(1)} aria-label="Next phase" className="lift-btn border border-ink bg-paper px-3 py-1.5">→</button>
+            <button onClick={() => onStep?.(-1)} aria-label="Previous phase" className="lift-btn border border-line bg-paper px-3 py-1.5">←</button>
+            <button onClick={() => onStep?.(1)} aria-label="Next phase" className="lift-btn border border-line bg-paper px-3 py-1.5">→</button>
           </div>
         </div>
         <h3 className="font-pixel text-[40px] leading-none md:text-[48px]">{T(ph.k)}</h3>
@@ -81,7 +81,7 @@ function Panel({ ph, n, live, onStep }: { ph: Phase; n: number; live?: boolean; 
         <ul className="mt-4 grid grid-cols-1 sm:grid-cols-2">
           {tools.map((t, i) => (
             // keyed by position, so each slot dithers from the previous phase's tool into the new one
-            <li key={i} className="row-hover flex items-baseline gap-3 border-b border-dashed border-ink/40 py-2.5 pr-5 font-mono text-[15px]">
+            <li key={i} className="row-hover flex items-baseline gap-3 border-b border-dashed border-line/40 py-2.5 pr-5 font-mono text-[15px]">
               <span className="text-[11px] text-muted-ink">{String(i + 1).padStart(2, '0')}</span>
               <span className="flex-1">{T(t)}</span>
             </li>
@@ -128,7 +128,7 @@ export default function BuildProcess() {
   useEffect(() => {
     const c = cv.current, box = wrap.current; if (!c || !box) return;
     const ctx = c.getContext('2d'); if (!ctx) return;
-    const ACC = readAccent(box);
+    let ACC = readAccent(box);
     const still = prefersReducedMotion();
     // visible starts false: the observer reports right away, so nothing is drawn while off screen
     let W = 0, H = 0, img: ImageData, dens = new Float32Array(0), acc = new Uint8Array(0), raf = 0, visible = false, t = 0;
@@ -145,36 +145,41 @@ export default function BuildProcess() {
     const draw = () => {
       dens.fill(0); acc.fill(0);
       const a = activeRef.current, s0 = a === 0 ? 0 : NODES[a - 1], s1 = NODES[a], cy = H / 2;
-      const n = Math.min(N, Math.round(W * 2.4));
+      const n = Math.min(N, Math.round(W * 2.2));
       for (let pi = 0; pi < n; pi++) {
         const p = P[pi];
         const head = (p.off + t * p.sp) % 1;
         for (let k = 0; k < TRAIL; k++) {
-          const u = head - k * 0.003; if (u < 0) break;
+          const u = head - k * 0.002; if (u < 0) break;
           const g = seg(u), noise = g === 0 ? 1 : g === 1 ? 0.55 : 0.25 / g;
           const wob = Math.sin(u * (18 + g * 10) + t * 0.05 + p.ph) * 0.45 + Math.sin(u * 61 + p.ph * 3 + t * 0.09) * 0.35 * noise;
           const jit = g === 0 ? (hash(Math.floor(u * 900) + p.ph * 99) - 0.5) * 0.9 : 0;
           const y = cy + H * amp(u) * pinch(u) * (p.lane * 0.65 + wob * 0.55 + jit);
           const x = Math.floor(u * W), yi = Math.floor(y);
           if (x < 0 || x >= W || yi < 0 || yi >= H) continue;
-          const i = yi * W + x; dens[i] += (1 - k / TRAIL) * 0.55;
+          const i = yi * W + x; dens[i] += (1 - k / TRAIL) * 0.8; // brighter trails
           if (u >= s0 && u <= s1) acc[i] = 1;
         }
       }
       const d = img.data;
+      // light: white dots on the ink strip, as before. Dark: soft dots on the night strip.
+      const BG = THEME.night, DOT = THEME.dark ? THEME.soft : WHITE;
       for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
         const i = y * W + x, o = i * 4, on = Math.min(1, dens[i]) > BAYER[y & 7][x & 7];
-        const col = on ? (acc[i] ? ACC : WHITE) : INK; // white dots on black; the active phase in lime
+        const col = on ? (acc[i] ? ACC : DOT) : BG; // light dots on the dark strip; the active phase in lime
         d[o] = col[0]; d[o + 1] = col[1]; d[o + 2] = col[2]; d[o + 3] = 255;
       }
-      ctx.putImageData(img, 0, 0);
+      ctx.putImageData(glow(img), 0, 0);
     };
+
+    // theme flip: repaint right away (draw reads THEME each time)
+    const offTheme = onTheme(() => { ACC = readAccent(box); if (W && H) draw(); });
 
     if (still) {
       // reduced motion: a still frame, redrawn only so the lit segment follows the selected phase
       t = 400; draw();
       const id = setInterval(draw, 400);
-      return () => { clearInterval(id); ro.disconnect(); io.disconnect(); };
+      return () => { clearInterval(id); ro.disconnect(); io.disconnect(); offTheme(); };
     }
     let last = 0;
     const frame = (now: number) => {
@@ -187,7 +192,7 @@ export default function BuildProcess() {
       draw(); // every frame, scrolling or not (~6ms worst case measured)
     };
     raf = requestAnimationFrame(frame);
-    return () => { cancelAnimationFrame(raf); ro.disconnect(); io.disconnect(); };
+    return () => { cancelAnimationFrame(raf); ro.disconnect(); io.disconnect(); offTheme(); };
   }, []);
 
   // auto-advance until the reader takes over
@@ -208,8 +213,8 @@ export default function BuildProcess() {
       <p className="max-w-[640px] text-lg leading-relaxed text-body">{signalPath.intro}</p>
 
       {/* stream + nodes */}
-      <div ref={wrap} className="relative mt-8 border-y border-ink">
-        <canvas ref={cv} aria-hidden="true" className="block h-[150px] w-full bg-ink md:h-[210px]" style={{ imageRendering: 'pixelated' }} />
+      <div ref={wrap} className="relative mt-8 border-y border-line">
+        <canvas ref={cv} aria-hidden="true" className="block h-[150px] w-full bg-night md:h-[210px]" style={{ imageRendering: 'pixelated' }} />
         <div role="tablist" aria-label="Phases" className="absolute inset-0"
           onKeyDown={(e) => { if (e.key === 'ArrowRight') pick(active + 1); if (e.key === 'ArrowLeft') pick(active - 1); }}>
           {phases.map((p, i) => (
@@ -224,21 +229,22 @@ export default function BuildProcess() {
             >
               <span className="relative grid h-11 w-11 place-items-center md:h-[62px] md:w-[62px]">
                 <NodeCircle className={`transition-[fill] ${i === active ? 'fill-acc' : 'fill-paper group-hover:fill-acc'}`} />
-                <span className="relative font-mono text-[11px] font-semibold md:text-[13px]">{pad(i)}</span>
+                {/* the number sits on lime when active/hovered: keep it dark there (coal = ink in light) */}
+                <span className="relative font-mono text-[11px] font-semibold md:text-[13px] group-hover:text-coal group-aria-selected:text-coal">{pad(i)}</span>
               </span>
-              <span className={`absolute top-[calc(100%+6px)] hidden whitespace-nowrap sm:block bg-ink px-1 font-mono text-[10px] uppercase tracking-[0.14em] md:text-[11px] ${i === active ? 'text-paper' : 'text-[#9A998F]'}`}>
+              <span className={`absolute top-[calc(100%+6px)] hidden whitespace-nowrap sm:block bg-night px-1 font-mono text-[10px] uppercase tracking-[0.14em] md:text-[11px] ${i === active ? 'text-snow' : 'text-[#9A998F]'}`}>
                 {p.k}
               </span>
             </button>
           ))}
         </div>
-        <span className="absolute bottom-2 left-2 bg-ink px-1 font-mono text-[10px] uppercase tracking-[0.14em] text-[#9A998F]">idea</span>
+        <span className="absolute bottom-2 left-2 bg-night px-1 font-mono text-[10px] uppercase tracking-[0.14em] text-[#9A998F]">idea</span>
         <span className="absolute bottom-2 right-2 bg-acc px-1 font-mono text-[10px] uppercase tracking-[0.14em]">production</span>
       </div>
 
       {/* phase panel: every phase is laid out invisibly in the same cell, so the panel is always as tall
           as the tallest phase and never jumps; the live copy on top dithers its text between phases */}
-      <div className="grid border-b border-ink">
+      <div className="grid border-b border-line">
         {phases.map((p, i) => (
           <div key={p.k} aria-hidden="true" className="invisible [grid-area:1/1]">
             <Panel ph={p} n={i} />

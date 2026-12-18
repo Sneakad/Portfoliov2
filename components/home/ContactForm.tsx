@@ -11,7 +11,7 @@ export default function ContactForm({ topic, variant = 'dark' }: { topic?: strin
   const light = variant === 'light';
   const field = light
     ? 'rounded-lg border border-[#E5E5E5] bg-white px-4 text-[15px] text-ink placeholder:text-[#9A9A9A] focus:border-ink focus:outline-none'
-    : 'border border-paper bg-transparent px-4 font-mono text-[15px] text-paper placeholder:text-[#8A8980] focus:outline-none focus:ring-2 focus:ring-acc';
+    : 'border border-snow bg-transparent px-4 font-mono text-[15px] text-snow placeholder:text-[#8A8980] focus:outline-none focus:ring-2 focus:ring-acc';
 
   return (
     <form
@@ -39,7 +39,7 @@ export default function ContactForm({ topic, variant = 'dark' }: { topic?: strin
       <button
         type="submit"
         disabled={pending}
-        className={`order-last flex h-full min-h-14 items-center justify-center gap-3 bg-acc px-7 sm:order-none sm:row-span-2 sm:justify-start text-[17px] font-semibold text-ink disabled:opacity-60 ${light ? 'rounded-lg transition-colors hover:bg-ink hover:text-paper' : 'lift-btn-dark'}`}
+        className={`order-last flex h-full min-h-14 items-center justify-center gap-3 bg-acc px-7 sm:order-none sm:row-span-2 sm:justify-start text-[17px] font-semibold text-ink disabled:opacity-60 ${light ? 'rounded-lg transition-colors hover:bg-night hover:text-snow' : 'lift-btn-dark'}`}
       >
         <span>{pending ? 'Sending…' : 'Send'}</span>
         <span aria-hidden="true">→</span>

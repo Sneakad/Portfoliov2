@@ -53,7 +53,7 @@ export default async function GithubGraph({ user, variant = 'dither' }: { user: 
   const profile = `https://github.com/${user}`;
 
   return (
-    <figure className={`flex flex-col gap-3 ${dither ? 'border border-ink p-4 md:p-5' : ''}`}>
+    <figure className={`flex flex-col gap-3 ${dither ? 'border border-line p-4 md:p-5' : ''}`}>
       <figcaption className={`flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 ${dither ? 'font-mono text-[11px] uppercase tracking-[0.08em] text-muted-ink' : 'text-sm text-[#666]'}`}>
         <span>
           <span className={dither ? 'text-ink' : 'font-semibold text-ink'}>{total.toLocaleString('en-US')} contributions</span> in the last year · active {active} days

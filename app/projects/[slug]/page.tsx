@@ -71,13 +71,8 @@ function projectJsonLd(p: (typeof homeProjects)[number]) {
   };
 }
 
-function Head({ n, title }: { n: string; title: string }) {
-  return (
-    <div className="flex flex-col gap-3">
-      <span className="font-mono text-xs uppercase tracking-[0.08em] text-muted-ink">{n}</span>
-      <h2 className="font-pixel text-[32px] leading-[1.05] md:text-[40px]">{title}</h2>
-    </div>
-  );
+function Head({ title }: { title: string }) {
+  return <h2 className="font-pixel text-[32px] leading-[1.05] md:text-[40px]">{title}</h2>;
 }
 
 export default async function ProjectPage({ params }: { params: Promise<Params> }) {
@@ -95,7 +90,7 @@ export default async function ProjectPage({ params }: { params: Promise<Params> 
     <main className="min-h-screen bg-paper text-ink">
       <SiteHeader page="project" />
 
-      <div className="border-b border-ink">
+      <div className="border-b border-line">
         <div className="mx-auto flex h-14 max-w-[1440px] items-center justify-between px-4 font-mono text-xs uppercase tracking-[0.08em] md:px-10">
           <Link href="/#projects" className="u-link inline-flex min-h-11 items-center">← All projects</Link>
           <span className="hidden text-muted-ink sm:inline">Case study {p.n} / 0{homeProjects.length} · {p.tag}</span>
@@ -114,17 +109,19 @@ export default async function ProjectPage({ params }: { params: Promise<Params> 
             <p className="max-w-[760px] text-xl leading-snug text-body md:text-2xl">{p.description}</p>
           </div>
           <div className="flex flex-wrap gap-3">
-            <a href={p.live} target="_blank" rel="noreferrer" className="lift-btn flex h-14 items-center gap-2.5 border border-ink bg-ink px-6 text-base font-medium text-paper">
-              Visit live <span aria-hidden="true">↗</span>
-            </a>
+            {p.live && (
+              <a href={p.live} target="_blank" rel="noreferrer" className="lift-btn flex h-14 items-center gap-2.5 border border-line bg-night px-6 text-base font-medium text-snow">
+                Visit live <span aria-hidden="true">↗</span>
+              </a>
+            )}
             {p.code && (
-              <a href={p.code} target="_blank" rel="noreferrer" className="lift-btn flex h-14 items-center gap-2.5 border border-ink px-6 text-base font-medium">
+              <a href={p.code} target="_blank" rel="noreferrer" className="lift-btn flex h-14 items-center gap-2.5 border border-line px-6 text-base font-medium">
                 Code <span aria-hidden="true">↗</span>
               </a>
             )}
           </div>
         </div>
-        <dl className="grid grid-cols-2 border-y border-ink md:grid-cols-4">
+        <dl className="grid grid-cols-2 border-y border-line md:grid-cols-4">
           {d.meta.filter((m) => filled(m.v)).map((m) => (
             <div key={m.k} className="flex flex-col gap-2 py-5 pr-6">
               <dt className="font-mono text-[11px] uppercase tracking-[0.08em] text-muted-ink">{m.k}</dt>
@@ -136,12 +133,12 @@ export default async function ProjectPage({ params }: { params: Promise<Params> 
 
       {/* ---------- Live cover ---------- */}
       <figure className="mx-auto flex max-w-[1440px] flex-col gap-3 px-4 md:px-10">
-        <div className="border border-ink">
-          <div className="flex h-8 items-center justify-between bg-ink px-3 font-mono text-[11px] tracking-[0.06em] text-paper">
+        <div className="border border-line">
+          <div className="flex h-8 items-center justify-between bg-night px-3 font-mono text-[11px] tracking-[0.06em] text-snow">
             <span>fig.{p.n} · {p.id} · <span className="hidden sm:inline">interactive · point and click to play</span><span className="sm:hidden">tap to play</span></span>
             <span aria-hidden="true" className="flex gap-1.5">
-              <span className="h-[9px] w-[9px] border border-paper" />
-              <span className="h-[9px] w-[9px] border border-paper" />
+              <span className="h-[9px] w-[9px] border border-snow" />
+              <span className="h-[9px] w-[9px] border border-snow" />
               <span className="h-[9px] w-[9px] bg-acc" />
             </span>
           </div>
@@ -154,16 +151,16 @@ export default async function ProjectPage({ params }: { params: Promise<Params> 
       {/* ---------- Story ---------- */}
       <div className="mx-auto flex max-w-[1440px] flex-col gap-20 px-4 pt-24 md:gap-24 md:px-10 md:pt-32">
         <section className="grid grid-cols-1 gap-6 lg:grid-cols-[340px_minmax(0,1fr)] lg:gap-16">
-          <Head n="01" title="The problem" />
+          <Head title="The problem" />
           <p className="max-w-[760px] text-xl leading-relaxed text-body md:text-[22px]">{d.problem}</p>
         </section>
 
         <section className="grid grid-cols-1 gap-6 lg:grid-cols-[340px_minmax(0,1fr)] lg:gap-16">
-          <Head n="02" title="What I built" />
+          <Head title="What I built" />
           <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
             {d.features.map((f, k) => (
-              <article key={f.t} className="lift-card flex min-h-[200px] flex-col border border-ink bg-paper">
-                <div className="flex h-7 items-center justify-between bg-ink px-2.5 font-mono text-[11px] tracking-[0.06em] text-paper">
+              <article key={f.t} className="lift-card flex min-h-[200px] flex-col border border-line bg-paper">
+                <div className="flex h-7 items-center justify-between bg-night px-2.5 font-mono text-[11px] tracking-[0.06em] text-snow">
                   <span>0{k + 1}</span>
                   <span aria-hidden="true" className="h-2 w-2 bg-acc" />
                 </div>
@@ -177,15 +174,15 @@ export default async function ProjectPage({ params }: { params: Promise<Params> 
         </section>
 
         <section className="grid grid-cols-1 gap-6 lg:grid-cols-[340px_minmax(0,1fr)] lg:gap-16">
-          <Head n="03" title="How it works" />
+          <Head title="How it works" />
           <div className="flex flex-col gap-5">
             <ArchDiagram flows={d.flows} name={p.name} />
           </div>
         </section>
 
         <section className="grid grid-cols-1 gap-6 lg:grid-cols-[340px_minmax(0,1fr)] lg:gap-16">
-          <Head n="04" title="Outcome" />
-          <div className="grid grid-cols-1 border-t border-ink sm:grid-cols-2">
+          <Head title="Outcome" />
+          <div className="grid grid-cols-1 border-t border-line sm:grid-cols-2">
             {d.outcome.map((o) => (
               <div key={o.k} className="flex flex-col gap-2 pr-6 pt-6">
                 <span className="font-pixel text-[30px] leading-[1.1]">{o.k}</span>
@@ -197,7 +194,7 @@ export default async function ProjectPage({ params }: { params: Promise<Params> 
       </div>
 
       {/* ---------- Contact + next ---------- */}
-      <section id="contact" className="mt-32 scroll-mt-20 bg-ink text-paper md:mt-36">
+      <section id="contact" className="mt-32 scroll-mt-20 bg-night text-snow md:mt-36">
         <div className="mx-auto flex max-w-[1440px] flex-col gap-14 px-4 pb-10 pt-20 md:px-10 md:pt-24">
           <div className="grid grid-cols-1 items-start gap-12 lg:grid-cols-[minmax(0,1fr)_480px] lg:gap-16">
             <div className="flex flex-col gap-8">
@@ -209,7 +206,7 @@ export default async function ProjectPage({ params }: { params: Promise<Params> 
             </div>
             <Link
               href={`/projects/${next.id}`}
-              className="lift-btn-dark flex flex-col gap-4 border border-paper p-7 lg:mt-14"
+              className="lift-btn-dark flex flex-col gap-4 border border-snow p-7 lg:mt-14"
             >
               <span className="font-mono text-xs uppercase tracking-[0.08em] text-[#B4B3AB]">Next project · {next.n}</span>
               <span className="font-pixel text-[48px] leading-none md:text-[64px]">{next.name} →</span>
