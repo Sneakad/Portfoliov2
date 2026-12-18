@@ -16,7 +16,7 @@ export const seo = {
   // One quotable, third-person sentence: the entity definition search engines and LLMs pick up.
   bio: 'Aditya Mondal is a software engineer and AI engineer from India who builds full-stack web products with generative AI, most recently as a Software Engineer at Miivo AI.',
   description:
-    'Aditya Mondal is a software engineer and AI engineer from India building full-stack products with generative AI. Experience at Miivo AI, OtherwiseAI and Boringmarketing, case studies and hackathon wins.',
+    'Aditya Mondal is a software engineer and AI engineer from India building full-stack products with generative AI. Experience at Miivo AI and Boringmarketing, case studies and hackathon wins.',
   keywords: [
     'Aditya Mondal',
     'Sneakad',
@@ -52,7 +52,7 @@ export function projectNode(p: HomeProject) {
     '@id': `${projectUrl(p)}#app`,
     name: p.name,
     description: p.description,
-    url: p.live,
+    url: p.live ?? projectUrl(p), // no public site: point at the case study
     applicationCategory: APP_CATEGORY[p.id] ?? 'WebApplication',
     operatingSystem: 'Web',
     keywords: p.stack.split(' · ').join(', '),

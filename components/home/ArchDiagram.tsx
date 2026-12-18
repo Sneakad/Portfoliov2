@@ -7,17 +7,17 @@ type Variant = 'dither' | 'simple';
 
 const STYLE = {
   dither: {
-    card: 'border border-ink bg-paper',
-    lane: 'md:border-x md:border-ink md:bg-[#E9E8E0]',
-    laneHead: 'border border-ink bg-ink text-paper',
-    feature: 'border border-ink bg-paper',
-    step: 'border border-ink bg-ink text-paper',
-    service: 'border border-ink bg-acc',
-    via: 'border border-ink bg-acc',
+    card: 'border border-line bg-paper',
+    lane: 'md:border-x md:border-line md:bg-[#E9E8E0]',
+    laneHead: 'border border-line bg-night text-snow',
+    feature: 'border border-line bg-paper',
+    step: 'border border-line bg-night text-snow',
+    service: 'border border-line bg-acc',
+    via: 'border border-line bg-acc',
     line: 'bg-ink',
     headR: 'border-l-ink', // forward arrowhead
     headL: 'border-r-ink', // return arrowhead
-    laneEnd: 'md:border-b md:border-ink',
+    laneEnd: 'md:border-b md:border-line',
     muted: 'text-muted-ink',
   },
   simple: {
@@ -25,8 +25,8 @@ const STYLE = {
     lane: 'md:bg-[#F6F6F6]',
     laneHead: 'rounded-lg bg-[#F1F1F1] text-ink',
     feature: 'rounded-lg border border-[#E5E5E5] bg-white',
-    step: 'rounded-md bg-ink text-white',
-    service: 'rounded-lg border border-ink/10 bg-acc',
+    step: 'rounded-md bg-night text-white',
+    service: 'rounded-lg border border-line/10 bg-acc',
     via: 'rounded-md bg-acc',
     line: 'bg-[#9A9A9A]',
     headR: 'border-l-[#9A9A9A]',

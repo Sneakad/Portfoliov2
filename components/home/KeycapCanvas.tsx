@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
-import { BAYER, INK, WHITE, grey, observeVisible, prefersReducedMotion, rand, readAccent } from '@/lib/dither';
+import { BAYER, INK, THEME, WHITE, glow, grey, observeVisible, onTheme, prefersReducedMotion, rand, readAccent } from '@/lib/dither';
 
 type Pt = [number, number];
 type Proj = (x: number, y: number, z: number) => Pt;
@@ -50,7 +50,8 @@ function drawKey(o: CanvasRenderingContext2D, P: Proj, kx: number, ky: number, s
     gr.addColorStop(1, grey(0.9));
     poly(o, tp, gr);
   }
-  o.strokeStyle = '#000';
+  // dark theme: outlines go in a pure-red marker so the quantizer can map them to the light edge colour
+  o.strokeStyle = THEME.dark ? '#f00' : '#000';
   o.lineWidth = 1.2;
   o.lineJoin = 'round';
   o.beginPath();
@@ -61,7 +62,7 @@ function drawKey(o: CanvasRenderingContext2D, P: Proj, kx: number, ky: number, s
   o.beginPath(); o.moveTo(tp[1][0], tp[1][1]); o.lineTo(tp[2][0], tp[2][1]); o.lineTo(tp[3][0], tp[3][1]); o.stroke();
 }
 
-interface Legend { x: number; y: number; lab: string; fs: number; iso: boolean }
+interface Legend { x: number; y: number; lab: string; fs: number; iso: boolean; acc: boolean }
 
 /**
  * Hero keycap cluster. Types on its own; hover lifts the key under the cursor,
@@ -87,19 +88,25 @@ export default function KeycapCanvas({ className }: { className?: string }) {
     let visible = true;
     const stopObs = observeVisible(cv, (v) => (visible = v));
     // read once: getComputedStyle / clientWidth every frame force style + layout work
-    const pal = [INK, readAccent(cv), WHITE];
+    // light: ink sides/outlines, lime lit side, white tops. Dark: near-black sides + shadow, lime, raised grey
+    // tops, and a 4th slot (pal[3]) for the light outlines drawn in the red marker colour.
+    const palette = () => {
+      const acc = readAccent(cv);
+      return THEME.dark ? [[15, 15, 16], acc, [48, 48, 51], THEME.soft] : [INK, acc, WHITE, INK];
+    };
+    let pal = palette();
     let cssW = cv.clientWidth, cssH = cv.clientHeight;
     const ro = new ResizeObserver(([en]) => { cssW = en.contentRect.width; cssH = en.contentRect.height; });
     ro.observe(cv);
     // dot size: 2 CSS px, coarser on low-end devices and whenever frames keep running long
     const nav = navigator as Navigator & { deviceMemory?: number };
     let slow = (nav.hardwareConcurrency || 8) <= 4 || (nav.deviceMemory || 8) <= 4 ? 1 : 0, ema = 0, samples = 0;
-    // 30fps is plenty for dither. While the page is scrolling the keys hold still (resuming ~150ms
-    // after it stops), so scrolling over the hero never competes with canvas work.
-    let lastDraw = 0;
+    // FS: frame length vs the original 30fps step, so motion speed stays the same at 60fps.
+    // CELL: the current dot size in CSS px (the layout is sized from CSS px, so finer dots keep it).
+    let lastDraw = 0, FS = 1, CELL = 2;
 
     const mouse = { x: -99, y: -99, on: false };
-    const light = { x: 0, y: 0, init: false };
+    const light = { x: 0, y: 0 };
     const press: Record<string, number> = {};
     const clicks: Record<number, number> = {};
     const parts: { x: number; y: number; ch: string; life: number; w: number }[] = [];
@@ -119,11 +126,14 @@ export default function KeycapCanvas({ className }: { className?: string }) {
     cv.addEventListener('pointermove', onMove);
     cv.addEventListener('pointerleave', onLeave);
     cv.addEventListener('pointerdown', onDown);
-    const ease = (key: string, target: number, k: number) => (press[key] = (press[key] || 0) + (target - (press[key] || 0)) * k);
+    const ease = (key: string, target: number, k: number) => {
+      k = 1 - Math.pow(1 - k, FS);
+      return (press[key] = (press[key] || 0) + (target - (press[key] || 0)) * k);
+    };
 
     const scene = (W: number, H: number, t: number) => {
       const cx = W * 0.5, cy = H * 0.5;
-      const k = Math.max(0.55, Math.min(1.35, Math.min(W, H) / 300));
+      const k = Math.max(0.55, Math.min(1.35, (Math.min(W, H) * CELL) / 600)) * (2 / CELL);
       const tX = cx * (1 - k), tY = cy * (1 - k);
       T = [k, tX, tY];
       o.setTransform(k, 0, 0, k, tX, tY);
@@ -184,17 +194,17 @@ export default function KeycapCanvas({ className }: { className?: string }) {
         const h = 12 - 8 * p + wave + bob + lift * 4 * (1 - p);
         drawKey(o, P, kx, ky, sx, u, h, lw, p);
         const tc = P(kx + sx / 2, ky + u / 2, h);
-        legends.push({ x: tc[0], y: tc[1], lab: K.lab, fs: K.fs, iso: true });
+        legends.push({ x: tc[0], y: tc[1], lab: K.lab, fs: K.fs, iso: true, acc: p > 0.5 }); // pressed tops are lime
       }
       o.font = `700 11px ${FONTS.mono}`;
       for (let q = parts.length - 1; q >= 0; q--) {
         const pt = parts[q];
-        pt.y -= 0.6; pt.life -= 0.018; // straight up, each glyph in its own lane
+        pt.y -= 0.6 * FS; pt.life -= 0.018 * FS; // straight up, each glyph in its own lane
         if (pt.life <= 0) { parts.splice(q, 1); continue; }
         if (pt.life > 0.25 || Math.floor(pt.life * 40) % 2 === 0) {
           const tw = o.measureText(pt.ch).width + 8;
           if (pt.life > 0.6) { o.fillStyle = grey(0.5); o.fillRect(pt.x - tw / 2, pt.y - 8, tw, 16); }
-          legends.push({ x: pt.x, y: pt.y, lab: pt.ch, fs: 12, iso: false });
+          legends.push({ x: pt.x, y: pt.y, lab: pt.ch, fs: 12, iso: false, acc: pt.life > 0.6 }); // on its lime chip
         }
       }
       if (parts.length > 30) parts.splice(0, parts.length - 30);
@@ -210,10 +220,12 @@ export default function KeycapCanvas({ className }: { className?: string }) {
       lctx.setTransform(1, 0, 0, 1, 0, 0);
       lctx.clearRect(0, 0, W2, H2);
       lctx.setTransform(s * T[0], 0, 0, s * T[0], s * T[1], s * T[2]);
-      lctx.fillStyle = '#111110';
+      // light: dark text everywhere. Dark: light legends on the dark tops, dark text whenever it sits on lime
+      const fg = THEME.fg, txt = THEME.dark ? `rgb(${fg[0]},${fg[1]},${fg[2]})` : '#111110';
       lctx.textAlign = 'center';
       lctx.textBaseline = 'middle';
       for (const L of legends) {
+        lctx.fillStyle = L.acc ? '#111110' : txt;
         lctx.save();
         lctx.translate(L.x, L.y);
         if (L.iso) lctx.transform(0.866, 0.5, -0.866, 0.5, 0, 0);
@@ -227,26 +239,26 @@ export default function KeycapCanvas({ className }: { className?: string }) {
     const tick = (now: number) => {
       raf = requestAnimationFrame(tick);
       if (!visible) return;
-      if (frame > 0 && now - lastDraw < 32) return; // 30fps, also while scrolling
+      if (frame > 0 && now - lastDraw < 15) return; // 60fps
+      FS = frame > 0 ? Math.min(3, (now - lastDraw) / 33.3) : 1;
       lastDraw = now;
       const s0 = performance.now();
       frame++;
       const t = reduced ? 2 : (now - t0) / 1000;
-      const cell = Math.min(5, 2 + slow);
+      const cell = Math.min(4, 1.25 + slow * 0.75); // finer dots (was 2 CSS px)
+      CELL = cell;
       const W = Math.max(8, Math.round(cssW / cell)), H = Math.max(8, Math.round(cssH / cell));
       if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
       if (off.width !== W || off.height !== H) { off.width = W; off.height = H; img = null; }
       if (!img || img.width !== W || img.height !== H) img = ctx.createImageData(W, H);
-      const tx = mouse.on ? mouse.x : W * (0.5 + 0.45 * Math.cos(t * 0.45));
-      const ty = mouse.on ? mouse.y : H * (0.5 + 0.35 * Math.sin(t * 0.45));
-      if (!light.init) { light.x = tx; light.y = ty; light.init = true; }
-      light.x += (tx - light.x) * 0.1; light.y += (ty - light.y) * 0.1;
+      // a fixed light from the left: the lit side always faces left, and the pointer never moves it
+      light.x = -W * 0.25; light.y = H * 0.5;
       o.setTransform(1, 0, 0, 1, 0, 0);
       o.clearRect(0, 0, W, H);
       scene(W, H, t);
       const src = o.getImageData(0, 0, W, H).data, d = img.data;
       // hover: a gentle scatter around the cursor (legends stay sharp on their own layer)
-      const R2 = 650;
+      const rs = 2 / cell, R2 = 650 * rs * rs; // same scatter radius in CSS px as before
       for (let y = 0; y < H; y++) {
         const br = BAYER[y & 7];
         for (let x = 0; x < W; x++) {
@@ -257,26 +269,32 @@ export default function KeycapCanvas({ className }: { className?: string }) {
             if (dd < R2 * 4) { push = Math.exp(-dd / R2); amt += push * 6; }
           }
           let sx = x, sy = y;
-          if (amt > 0.3) { sx += (rand(x, y, frame) * 2 - 1) * amt * 1.5; sy += (rand(y, x, frame + 11) * 2 - 1) * amt * 0.8; }
+          if (amt > 0.3) { sx += (rand(x, y, frame) * 2 - 1) * amt * 1.5 * rs; sy += (rand(y, x, frame + 11) * 2 - 1) * amt * 0.8 * rs; }
           if (push > 0) { sx -= dxm * push * 0.12; sy -= dym * push * 0.12; }
           const ix = sx | 0, iy = sy | 0, k = (y * W + x) * 4;
           if (ix < 0 || iy < 0 || ix >= W || iy >= H) { d[k + 3] = 0; continue; }
           const si = (iy * W + ix) * 4;
           if (src[si + 3] < 128) { d[k + 3] = 0; continue; }
           const val = src[si] / 255;
-          let q = val > 0.97 ? 2 : val < 0.06 ? 0 : val > 0.46 && val < 0.54 ? 1 : Math.floor(val * 2 + br[x & 7]);
-          if (q > 2) q = 2;
+          let q: number;
+          if (src[si] - src[si + 1] > 40) q = 3; // red marker = outline (only drawn in dark)
+          else if (val > 0.97) q = 2; else if (val < 0.06) q = 0; else if (val > 0.46 && val < 0.54) q = 1;
+          else if (val < 0.5) { q = Math.floor(val * 2 + br[x & 7]); if (q > 1) q = 1; } // ink ↔ lime
+          else { // lime ↔ white: narrow the speckle band so faces stay crisp against the page
+            let tl = ((val - 0.5) * 2 - 0.5) * 3 + 0.5; tl = tl < 0 ? 0 : tl > 1 ? 1 : tl;
+            q = 1 + (tl + br[x & 7] >= 1 ? 1 : 0);
+          }
           const c = pal[q];
           d[k] = c[0]; d[k + 1] = c[1]; d[k + 2] = c[2]; d[k + 3] = 255;
         }
       }
-      ctx.putImageData(img, 0, 0);
+      ctx.putImageData(glow(img), 0, 0);
       drawLegends(W);
       if (reduced && frame > 2) cancelAnimationFrame(raf);
       // adaptive quality: frames that keep costing > ~12ms get bigger dots (up to 3 steps)
       const ms = performance.now() - s0;
       ema = samples++ ? ema * 0.85 + ms * 0.15 : ms;
-      if (samples > 8 && ema > 12 && slow < 3) { slow++; samples = 0; }
+      if (samples > 8 && ema > 10 && slow < 3) { slow++; samples = 0; }
     };
 
     // Start only once the page has loaded and the browser is idle, so the animation never competes
@@ -296,7 +314,14 @@ export default function KeycapCanvas({ className }: { className?: string }) {
     else window.addEventListener('load', whenIdle, { once: true });
     cv.addEventListener('pointerenter', start, { once: true });
 
+    // theme flip: swap the palette; reduced motion has stopped its loop, so draw a few fresh frames
+    const offTheme = onTheme(() => {
+      pal = palette();
+      if (started && reduced) { cancelAnimationFrame(raf); frame = 0; raf = requestAnimationFrame(tick); }
+    });
+
     return () => {
+      offTheme();
       cancelAnimationFrame(raf);
       if (typeof window.cancelIdleCallback === 'function') window.cancelIdleCallback(idleId);
       clearTimeout(idleId);

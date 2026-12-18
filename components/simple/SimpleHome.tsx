@@ -6,7 +6,8 @@ import ContactForm from '@/components/home/ContactForm';
 import GithubGraph from '@/components/home/GithubGraph';
 import OrgLogo from '@/components/home/OrgLogo';
 import { SimpleFooter, SimpleNav } from './SimpleChrome';
-import { homeProjects, howIWork, roles, signalPath, site, wins } from '@/data/home';
+import { SkillIcon } from '@/components/home/Skills';
+import { homeProjects, howIWork, roles, signalPath, site, skills, wins } from '@/data/home';
 
 function H2({ id, children }: { id?: string; children: React.ReactNode }) {
   return (
@@ -36,7 +37,7 @@ export default function SimpleHome() {
             {site.headline} <span className="rounded bg-acc px-1 text-ink">{site.headlineHighlight}</span>.
           </p>
           <div className="flex flex-wrap gap-2.5">
-            <a href="#s-contact" className="rounded-lg bg-ink px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-acc hover:text-ink">
+            <a href="#s-contact" className="rounded-lg bg-night px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-acc hover:text-ink">
               Get in touch
             </a>
             {site.showResume && (
@@ -54,16 +55,6 @@ export default function SimpleHome() {
         <section className="flex flex-col gap-4">
           <H2 id="s-about">About</H2>
           <p className="text-[16px] leading-relaxed text-[#444]">{howIWork.intro}</p>
-          <ul className="flex flex-col gap-2.5">
-            {howIWork.principles.map((p) => (
-              <li key={p.t} className="flex gap-3 text-[15px] leading-relaxed text-[#444]">
-                <span aria-hidden="true" className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-ink" />
-                <span>
-                  <strong className="font-semibold text-ink">{p.t}.</strong> {p.b}
-                </span>
-              </li>
-            ))}
-          </ul>
         </section>
 
         {/* Work */}
@@ -84,6 +75,26 @@ export default function SimpleHome() {
             ))}
           </ul>
           {site.showGithubGraph && <GithubGraph user={site.githubUser} variant="simple" />}
+        </section>
+
+        {/* Skills */}
+        <section className="flex flex-col gap-5">
+          <H2 id="s-skills">Skills</H2>
+          <dl className="flex flex-col">
+            {skills.map((g) => (
+              <div key={g.group} className="flex flex-col gap-2 border-b border-[#F0F0F0] py-3.5 last:border-0 sm:flex-row sm:gap-4">
+                <dt className="w-36 shrink-0 pt-1 text-[13px] font-medium text-[#777]">{g.group}</dt>
+                <dd className="flex flex-wrap gap-1.5">
+                  {g.items.map((s) => (
+                    <span key={s.name} className="inline-flex items-center gap-1.5 rounded-md border border-[#EAEAEA] bg-[#FAFAFA] px-2 py-1 text-[13px] text-[#444]">
+                      <SkillIcon icon={s.icon} className="h-3.5 w-3.5 shrink-0" />
+                      {s.name}
+                    </span>
+                  ))}
+                </dd>
+              </div>
+            ))}
+          </dl>
         </section>
 
         {/* Projects */}
@@ -108,10 +119,12 @@ export default function SimpleHome() {
                     {p.stack.split(' · ').filter((x) => !x.startsWith('[')).map((t) => <Pill key={t}>{t}</Pill>)}
                   </div>
                   <div className="mt-auto flex gap-2 pt-2 text-[13px] font-medium">
-                    <Link href={`/projects/${p.id}`} className="rounded-md bg-ink px-3 py-2 text-white hover:bg-acc hover:text-ink">Case study</Link>
-                    <a href={p.live} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 rounded-md border border-[#E5E5E5] px-3 py-2 hover:border-ink">
-                      Website <ArrowUpRight aria-hidden="true" className="h-3.5 w-3.5" />
-                    </a>
+                    <Link href={`/projects/${p.id}`} className="rounded-md bg-night px-3 py-2 text-white hover:bg-acc hover:text-ink">Case study</Link>
+                    {p.live && (
+                      <a href={p.live} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 rounded-md border border-[#E5E5E5] px-3 py-2 hover:border-ink">
+                        Website <ArrowUpRight aria-hidden="true" className="h-3.5 w-3.5" />
+                      </a>
+                    )}
                   </div>
                 </div>
               </article>
@@ -125,7 +138,7 @@ export default function SimpleHome() {
           <ul className="flex flex-col gap-4 border-l border-[#EAEAEA] pl-5">
             {wins.map((w) => (
               <li key={w.title} className="relative flex flex-col gap-1">
-                <span aria-hidden="true" className="absolute -left-[25px] top-1.5 h-2.5 w-2.5 rounded-full border border-ink bg-acc" />
+                <span aria-hidden="true" className="absolute -left-[25px] top-1.5 h-2.5 w-2.5 rounded-full border border-line bg-acc" />
                 <span className="text-[13px] text-[#777]">{w.badge}</span>
                 <span className="font-medium">{w.title}</span>
                 <span className="text-[14px] leading-relaxed text-[#555]">{w.body}</span>
@@ -143,7 +156,7 @@ export default function SimpleHome() {
           <ol className="flex flex-col">
             {signalPath.phases.map((p, i) => (
               <li key={p.k} className="flex gap-4 border-b border-[#F0F0F0] py-4 last:border-0">
-                <span className="mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-md bg-ink text-[12px] font-semibold tabular-nums text-white">{i + 1}</span>
+                <span className="mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-md bg-night text-[12px] font-semibold tabular-nums text-white">{i + 1}</span>
                 <div className="flex min-w-0 flex-col gap-2">
                   <p className="text-[15px] leading-relaxed text-[#444]">
                     <strong className="font-semibold text-ink">{p.k}.</strong> {p.line}

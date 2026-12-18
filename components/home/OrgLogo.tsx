@@ -2,7 +2,7 @@ import Image from 'next/image';
 import type { OrgLogoImg } from '@/data/home';
 
 // Wordmarks sit on a badge in the colour they were made for (or the brand colour given as `bg`).
-const BADGE = { dark: 'bg-ink', light: 'bg-white' } as const;
+const BADGE = { dark: 'bg-night', light: 'bg-white' } as const;
 
 /**
  * A company's official logo (from /public/company_logos), filling a fixed-size spot so every row lines up.

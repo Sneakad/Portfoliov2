@@ -16,8 +16,14 @@ import Link from 'next/link';
 import type { Metadata } from 'next';
 import JsonLd from '@/components/JsonLd';
 import BuildProcess from '@/components/home/BuildProcess';
+import Skills from '@/components/home/Skills';
+import { siGithub } from 'simple-icons';
 import { site, timeline, roles, homeProjects, wins, howIWork, signalPath } from '@/data/home';
 import { PERSON_ID, SITE_URL, WEBSITE_ID, personNode, projectNode, seo, websiteNode } from '@/data/seo';
+
+// LinkedIn's "in" mark (simple-icons dropped it)
+const LINKEDIN_PATH =
+  'M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 1 1 0-4.125 2.062 2.062 0 0 1 0 4.125zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z';
 
 export const metadata: Metadata = {
   title: { absolute: seo.title },
@@ -46,11 +52,10 @@ const jsonLd = {
   ],
 };
 
-function SectionHead({ n, title, note }: { n: string; title: string; note?: string }) {
+function SectionHead({ title, note }: { title: string; note?: string }) {
   return (
-    <div className="flex flex-wrap items-end justify-between gap-4 border-b border-ink pb-4">
-      <h2 className="flex items-baseline gap-4 font-pixel text-[40px] leading-none md:text-[56px]">
-        <span className="font-mono text-sm tracking-[0.08em] text-muted-ink">{n}</span>
+    <div className="flex flex-wrap items-end justify-between gap-4 border-b border-line pb-4">
+      <h2 className="font-pixel text-[40px] leading-none md:text-[56px]">
         {title}
       </h2>
       {note && <p className="font-mono text-xs uppercase tracking-[0.08em] text-muted-ink">{note}</p>}
@@ -67,117 +72,111 @@ export default function Home() {
     <main className="min-h-screen bg-paper text-ink">
       <SiteHeader page="home" />
 
-      {/* ---------- Hero ---------- */}
-      <section id="top" className="scroll-mt-16 border-b border-ink">
-        <div className="mx-auto grid max-w-[1440px] grid-cols-1 lg:grid-cols-[minmax(0,1fr)_620px]">
-          <div className="flex flex-col justify-center gap-7 px-4 py-14 md:px-10 lg:py-20">
-            <span className="inline-flex items-center gap-2 self-start border border-ink bg-paper px-2.5 py-1 font-mono text-xs uppercase tracking-[0.08em]">
+      {/* ---------- Hero + About: who I am on the left, the keyboard on the right, principles underneath ---------- */}
+      <section id="top" className="scroll-mt-16 border-b border-line">
+        <div className="mx-auto grid max-w-[1440px] grid-cols-1 lg:grid-cols-[minmax(0,1fr)_560px] xl:grid-cols-[minmax(0,1fr)_620px]">
+          <div className="flex flex-col justify-center gap-5 px-4 py-8 sm:gap-6 sm:py-12 md:px-10 lg:py-14">
+            <span className="inline-flex items-center gap-2 self-start border border-line bg-paper px-2.5 py-1 font-mono text-xs uppercase tracking-[0.08em]">
               <span className="h-2 w-2 animate-pulse bg-acc outline outline-1 outline-ink" />
               {site.status}
             </span>
-            <h1 className="font-pixel text-[64px] leading-[0.92] tracking-[-0.01em] sm:text-[88px] xl:text-[108px]">
+            <h1 className="font-pixel text-[52px] leading-[0.92] tracking-[-0.01em] sm:text-[80px] xl:text-[96px]">
               Aditya{' '}
               <br />
               Mondal
             </h1>
-            <p className="max-w-[560px] text-xl leading-snug text-body md:text-[22px]">
-              {site.headline}{' '}
-              <span className="bg-acc px-1 text-ink">{site.headlineHighlight}</span>.
-            </p>
-            <div className="flex flex-wrap gap-3">
+            <div className="flex max-w-[640px] flex-col gap-2.5 sm:gap-3">
+              <p className="text-lg leading-snug text-body sm:text-xl md:text-[22px]">
+                {site.headline}{' '}
+                <span className="bg-acc px-1 text-ink">{site.headlineHighlight}</span>.
+              </p>
+              <p className="text-[15px] leading-relaxed text-body sm:text-[17px]">{howIWork.intro}</p>
+            </div>
+            <div className="flex flex-wrap gap-2 sm:gap-3">
               {site.showResume ? (
-                <a href={site.resumeUrl} className="lift-btn lift-btn-primary border border-ink bg-ink px-5 py-3 text-[15px] font-semibold text-paper">
+                <a href={site.resumeUrl} className="lift-btn lift-btn-primary border border-line bg-night flex h-11 items-center px-3 text-sm font-semibold sm:h-12 sm:px-5 sm:text-[15px] text-snow">
                   Résumé ↓
                 </a>
               ) : (
-                <a href="#contact" className="lift-btn lift-btn-primary border border-ink bg-ink px-5 py-3 text-[15px] font-semibold text-paper">
+                <a href="#contact" className="lift-btn lift-btn-primary border border-line bg-night flex h-11 items-center px-3 text-sm font-semibold sm:h-12 sm:px-5 sm:text-[15px] text-snow">
                   Get in touch ↓
                 </a>
               )}
-              <a href={site.github} target="_blank" rel="noreferrer" className="lift-btn border border-ink bg-paper px-5 py-3 text-[15px] font-semibold">
-                GitHub ↗
-              </a>
-              <a href={site.linkedin} target="_blank" rel="noreferrer" className="lift-btn border border-ink bg-paper px-5 py-3 text-[15px] font-semibold">
-                LinkedIn ↗
-              </a>
+              {/* phones and tablets: icon-only squares; desktop: text buttons */}
+              {[
+                { label: 'GitHub', href: site.github, path: siGithub.path },
+                { label: 'LinkedIn', href: site.linkedin, path: LINKEDIN_PATH },
+              ].map((l) => (
+                <a
+                  key={l.label}
+                  href={l.href}
+                  target="_blank"
+                  rel="noreferrer"
+                  aria-label={`${l.label} (opens in a new tab)`}
+                  title={l.label}
+                  className="lift-btn flex h-11 w-11 items-center justify-center border border-line bg-paper text-sm font-semibold sm:h-12 sm:w-12 lg:w-auto lg:px-5 lg:text-[15px]"
+                >
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" className="lg:hidden">
+                    <path d={l.path} />
+                  </svg>
+                  <span aria-hidden="true" className="hidden lg:inline">{l.label} ↗</span>
+                </a>
+              ))}
             </div>
+            <p className="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[13px] text-muted-ink">
+              <span>Based in <span className="text-ink">{site.location}</span></span>
+              <span aria-hidden="true">·</span>
+              <a href={`mailto:${site.email}`} className="u-link text-ink">{site.email}</a>
+            </p>
           </div>
 
-          <div className="flex flex-col border-t border-ink lg:border-l lg:border-r lg:border-t-0">
-            <div className="relative h-[420px] sm:h-[520px] lg:h-full lg:min-h-[620px]">
+          <div className="flex flex-col border-t border-line lg:border-l lg:border-r lg:border-t-0">
+            <div className="relative h-[380px] sm:h-[460px] lg:h-full lg:min-h-[540px]">
               <KeycapCanvas className="absolute inset-0 h-full w-full" />
             </div>
           </div>
         </div>
-      </section>
 
-      {/* ---------- How I work (right under the hero: recruiters read this first) ---------- */}
-      <section id="about" className="scroll-mt-16 mx-auto grid max-w-[1440px] grid-cols-1 gap-10 px-4 pt-20 md:px-10 lg:grid-cols-[400px_minmax(0,1fr)] lg:gap-16">
-        <div className="flex flex-col gap-5">
-          <span className="font-mono text-xs uppercase tracking-[0.08em] text-muted-ink">00 · About me</span>
-          <h2 className="font-pixel text-[40px] leading-[1.02] md:text-[48px]">{howIWork.title}</h2>
-          <p className="text-lg leading-relaxed text-body">{howIWork.intro}</p>
-          <div className="grid grid-cols-1 border-t border-ink min-[440px]:grid-cols-2">
-            <div className="flex flex-col gap-1.5 pr-4 pt-4">
-              <span className="font-mono text-[11px] uppercase tracking-[0.08em] text-muted-ink">Based in</span>
-              <span className="text-[17px]">{site.location}</span>
-            </div>
-            <div className="mt-4 flex flex-col gap-1.5 border-t border-ink pt-4 min-[440px]:mt-0 min-[440px]:border-l min-[440px]:border-t-0 min-[440px]:pl-4">
-              <span className="font-mono text-[11px] uppercase tracking-[0.08em] text-muted-ink">Reach me</span>
-              <a href={`mailto:${site.email}`} className="u-link inline-flex min-h-11 items-center self-start text-[17px]">{site.email}</a>
-            </div>
-          </div>
-        </div>
-        <div className="grid grid-cols-1 content-end gap-5 md:grid-cols-3">
-          {howIWork.principles.map((pr, i) => (
-            <article key={pr.t} className="lift-card flex flex-col border border-ink bg-paper">
-              <div className="flex h-7 items-center justify-between bg-ink px-2.5 font-mono text-[11px] tracking-[0.06em] text-paper">
-                <span>0{i + 1}</span>
-                <span aria-hidden="true" className="h-2 w-2 bg-acc" />
-              </div>
-              <div className="flex flex-col gap-2.5 p-[22px]">
-                <h3 className="font-pixel text-[26px] leading-[1.05]">{pr.t}</h3>
-                <p className="text-base leading-normal text-body">{pr.b}</p>
-              </div>
-            </article>
-          ))}
-        </div>
       </section>
 
       {/* ---------- Experience ---------- */}
-      <section id="experience" className="scroll-mt-16 mx-auto max-w-[1440px] px-4 py-20 md:px-10">
-        <SectionHead n="01" title="Experience" />
+      <section id="experience" className="scroll-mt-16 mx-auto max-w-[1440px] px-4 pb-10 pt-20 md:px-10 md:pb-12 md:pt-24">
+        <SectionHead title="Experience" />
         <div className="mt-10">
           <SignalStrip segments={timeline} />
         </div>
-        <div className="mt-10 border-t border-ink">
+        <div className="mt-10 border-t border-line">
           <a
             href="#contact"
-            className="grid grid-cols-[40px_36px_minmax(0,1fr)] items-center gap-x-3 gap-y-1 border-b border-ink bg-acc px-2 py-5 md:grid-cols-[64px_160px_40px_minmax(0,1fr)_auto] md:gap-x-4"
+            className="grid grid-cols-[40px_minmax(0,1fr)] items-center gap-x-3 gap-y-1 border-b border-line bg-acc px-2 py-4 md:grid-cols-[64px_160px_40px_minmax(0,1fr)_auto] md:gap-x-4 md:py-5"
           >
-            <span className="font-mono text-sm">Next</span>
-            <span className="hidden font-mono text-sm md:block">2026 —</span>
+            <span className="hidden font-mono text-sm md:block">Next</span>
+            <span className="hidden font-mono text-sm md:block">2026 onward</span>
             {/* empty logo slot: your company here */}
-            <span aria-hidden="true" className="row-span-2 grid h-9 w-9 place-items-center border border-dashed border-ink font-mono text-sm md:row-span-1 md:h-10 md:w-10">?</span>
-            <span className="text-lg font-semibold md:text-xl">Software Engineer · AI Engineer — your team?</span>
-            <span className="col-start-3 font-mono text-xs uppercase tracking-[0.08em] md:col-start-auto">Open to work →</span>
+            <span aria-hidden="true" className="row-span-2 grid h-10 w-10 place-items-center border border-dashed border-line font-mono text-sm md:row-span-1">?</span>
+            <span className="text-[17px] leading-snug md:text-xl">
+              <span className="block font-semibold md:inline">Software Engineer · AI Engineer</span>
+              <span className="block md:inline"><span className="hidden md:inline">, </span>your team?</span>
+            </span>
+            <span className="col-start-2 font-mono text-xs uppercase tracking-[0.08em] md:col-start-auto">Open to work →</span>
           </a>
           {roles.map((r) => (
             <div
               key={r.n}
-              className="row-hover grid grid-cols-[40px_36px_minmax(0,1fr)] items-center gap-x-3 gap-y-1 border-b border-ink px-2 py-5 md:grid-cols-[64px_160px_40px_minmax(0,1fr)_auto] md:gap-x-4"
+              className="row-hover grid grid-cols-[40px_minmax(0,1fr)] items-center gap-x-3 gap-y-1 border-b border-line px-2 py-4 md:grid-cols-[64px_160px_40px_minmax(0,1fr)_auto] md:gap-x-4 md:py-5"
             >
-              <span className="font-mono text-sm text-muted-ink">{r.n}</span>
+              <span className="hidden font-mono text-sm text-muted-ink md:block">{r.n}</span>
               <span className="hidden font-mono text-sm md:block">{r.when}</span>
               {/* every logo in the same square, in its own column, so the rows line up */}
-              <span className="row-span-2 h-9 w-9 md:row-span-1 md:h-10 md:w-10">
+              <span className="row-span-2 h-10 w-10 md:row-span-1">
                 {r.logo ? <OrgLogo logo={r.logo} variant="tile" /> : <span aria-hidden="true" className="grid h-full w-full place-items-center bg-[#E4E3DB] font-mono text-sm">{r.org[0]}</span>}
               </span>
-              <span className="text-lg md:text-xl">
-                <span className="font-semibold">{r.title}</span>
-                <span className="text-muted-ink"> — {r.org}</span>
+              {/* phones: title and company on their own lines; desktop: one line */}
+              <span className="text-[17px] leading-snug md:text-xl">
+                <span className="block font-semibold md:inline">{r.title}</span>
+                <span className="block text-muted-ink md:inline"><span className="hidden md:inline"> · </span>{r.org}</span>
               </span>
-              <span className="col-start-3 font-mono text-xs uppercase tracking-[0.08em] text-muted-ink md:col-start-auto">
+              <span className="col-start-2 font-mono text-xs uppercase tracking-[0.08em] text-muted-ink md:col-start-auto">
                 <span className="md:hidden">{r.when} · </span>
                 {r.kind}
               </span>
@@ -191,19 +190,25 @@ export default function Home() {
         )}
       </section>
 
+      {/* ---------- Skills ---------- */}
+      <section id="skills" className="scroll-mt-16 mx-auto max-w-[1440px] px-4 py-10 md:px-10 md:py-12">
+        <SectionHead title="Skills" note="What I build with" />
+        <Skills />
+      </section>
+
       {/* ---------- Projects ---------- */}
-      <section id="projects" className="scroll-mt-16 mx-auto max-w-[1440px] px-4 py-20 md:px-10">
-        <SectionHead n="02" title="Projects" note="Hover a cover to run it" />
+      <section id="projects" className="scroll-mt-16 mx-auto max-w-[1440px] px-4 py-10 md:px-10 md:py-12">
+        <SectionHead title="Projects" note="Hover a cover to run it" />
         <div className="mt-10 grid grid-cols-1 gap-8 md:grid-cols-2">
           {homeProjects.map((p) => (
-            <article key={p.slug} className="lift-card flex flex-col border border-ink bg-paper">
-              <div className="flex h-10 items-center justify-between bg-ink px-4 font-mono text-xs tracking-[0.06em] text-paper">
+            <article key={p.slug} className="lift-card flex flex-col border border-line bg-paper">
+              <div className="flex h-10 items-center justify-between bg-night px-4 font-mono text-xs tracking-[0.06em] text-snow">
                 <span>
                   {p.n} / {p.name.toLowerCase()}
                 </span>
                 <span>{p.tag}</span>
               </div>
-              <div className="border-b border-ink">
+              <div className="border-b border-line">
                 <ProjectCover kind={p.slug} label={p.coverLabel} />
               </div>
               <div className="flex flex-1 flex-col gap-3 p-6">
@@ -219,9 +224,11 @@ export default function Home() {
                   <Link href={`/projects/${p.id}`} className="u-link inline-flex min-h-11 items-center">
                     Case study →
                   </Link>
-                  <a href={p.live} target="_blank" rel="noreferrer" className="u-link inline-flex min-h-11 items-center">
-                    Live ↗
-                  </a>
+                  {p.live && (
+                    <a href={p.live} target="_blank" rel="noreferrer" className="u-link inline-flex min-h-11 items-center">
+                      Live ↗
+                    </a>
+                  )}
                   {p.code && (
                     <a href={p.code} target="_blank" rel="noreferrer" className="u-link inline-flex min-h-11 items-center">
                       Code ↗
@@ -235,8 +242,8 @@ export default function Home() {
       </section>
 
       {/* ---------- Wins ---------- */}
-      <section id="wins" className="scroll-mt-16 mx-auto max-w-[1440px] px-4 py-20 md:px-10">
-        <SectionHead n="03" title="Wins" note="Hover to celebrate" />
+      <section id="wins" className="scroll-mt-16 mx-auto max-w-[1440px] px-4 py-10 md:px-10 md:py-12">
+        <SectionHead title="Wins" note="Hover to celebrate" />
         <div className="mt-10 grid grid-cols-1 gap-8 md:grid-cols-3">
           {wins.map((w) => (
             <WinCard key={w.title} {...w} />
@@ -245,22 +252,22 @@ export default function Home() {
       </section>
 
       {/* ---------- How I build ---------- */}
-      <section id="stack" className="scroll-mt-16 mx-auto max-w-[1440px] px-4 py-20 md:px-10">
-        <SectionHead n="04" title={signalPath.title} note={signalPath.note} />
+      <section id="stack" className="scroll-mt-16 mx-auto max-w-[1440px] px-4 pb-20 pt-10 md:px-10 md:pb-24 md:pt-12">
+        <SectionHead title={signalPath.title} note={signalPath.note} />
         <BuildProcess />
       </section>
 
       {/* ---------- Contact ---------- */}
-      <section id="contact" className="scroll-mt-16 bg-ink text-paper">
-        <div className="mx-auto flex max-w-[1440px] flex-col gap-10 px-4 py-20 md:px-10">
-          <p className="font-mono text-xs uppercase tracking-[0.08em] text-[#8A8980]">05 · Contact</p>
+      <section id="contact" className="scroll-mt-16 bg-night text-snow">
+        <div className="mx-auto flex max-w-[1440px] flex-col gap-10 px-4 py-20 md:px-10 md:py-24">
+          <p className="font-mono text-xs uppercase tracking-[0.08em] text-[#8A8980]">Contact</p>
           <h2 className="max-w-[980px] font-pixel text-[44px] leading-[1.02] md:text-[72px]">
             Got something to ship? <span className="bg-acc px-2 text-ink">Let’s talk!</span>
           </h2>
           <ContactForm />
           {site.showResume && (
             <div className="flex flex-wrap gap-3">
-              <a href={site.resumeUrl} className="lift-btn-dark border border-paper bg-paper px-5 py-3 text-[15px] font-semibold text-ink">
+              <a href={site.resumeUrl} className="lift-btn-dark border border-snow bg-paper flex h-11 items-center px-3 text-sm font-semibold sm:h-12 sm:px-5 sm:text-[15px] text-ink">
                 Résumé ↓
               </a>
             </div>

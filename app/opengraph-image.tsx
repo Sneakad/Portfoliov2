@@ -9,6 +9,6 @@ export default function Image() {
     eyebrow: 'ADITYAMONDAL.VERCEL.APP',
     title: 'Aditya Mondal',
     subtitle: 'Software engineer shipping full-stack products with generative AI.',
-    chip: 'Open to work · Software Engineer · AI',
+    chip: 'Open to work',
   });
 }
