@@ -21,7 +21,7 @@ function body() {
     '',
     '## Experience',
     '',
-    ...roles.map((r) => `- ${r.title}, ${r.org} (${r.when.replace(' — ', '–')}) — ${r.kind}`),
+    ...roles.map((r) => `- ${r.title}, ${r.org} (${r.when}), ${r.location}, ${r.kind}`),
     '',
     '## Projects',
     '',

@@ -176,9 +176,13 @@ export default function Home() {
                 <span className="block font-semibold md:inline">{r.title}</span>
                 <span className="block text-muted-ink md:inline"><span className="hidden md:inline"> · </span>{r.org}</span>
               </span>
-              <span className="col-start-2 font-mono text-xs uppercase tracking-[0.08em] text-muted-ink md:col-start-auto">
-                <span className="md:hidden">{r.when} · </span>
-                {r.kind}
+              {/* location in italic sans, so it reads apart from the mono job type */}
+              <span className="col-start-2 flex flex-col gap-1 text-muted-ink md:col-start-auto md:flex-row md:items-center md:gap-5">
+                <span className="font-mono text-xs uppercase tracking-[0.08em] md:order-2">
+                  <span className="md:hidden">{r.when} · </span>
+                  {r.kind}
+                </span>
+                <span className="text-[13px] italic md:order-1">{r.location}</span>
               </span>
             </div>
           ))}

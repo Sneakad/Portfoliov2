@@ -32,7 +32,7 @@ export const timeline: TimelineSegment[] = [
   { from: 2022.0, to: 2023.0, label: 'Supista', readout: '04 · 2022 · Software Developer Intern, Supista' },
   { from: 2023.0, to: 2023.4, label: 'GeeksforGeeks', readout: '03 · 2023 · Technical Content Writer, GeeksforGeeks' },
   { from: 2023.4, to: 2024.0, label: 'Boringmarketing', readout: '02 · 2023 - 2024 · Software Developer, Boringmarketing' },
-  { from: 2024.0, to: 2026.75, label: 'Miivo AI', readout: '01 · 2024 - 2026 · Software Engineer, Miivo AI' },
+  { from: 2024.0, to: 2026.75, label: 'Miivo AI', readout: '01 · 2024 - 2026 · Founding AI Engineer, Miivo AI' },
   { from: 2026.75, to: 2027.0, label: 'Next →', readout: 'Next · Software Engineer · AI Engineer, your team?' },
 ];
 
@@ -41,17 +41,17 @@ export const timeline: TimelineSegment[] = [
  * 'dark' / 'light' = a wordmark that needs a dark / light badge behind it. w/h are the file's own size.
  */
 export interface OrgLogoImg { src: string; tile: 'cover' | 'dark' | 'light'; w: number; h: number; mark?: string /* icon-only file for small spots */; bg?: string /* brand colour behind a wordmark */ }
-export interface Role { n: string; when: string; title: string; org: string; kind: string; logo?: OrgLogoImg }
+export interface Role { n: string; when: string; title: string; org: string; kind: string; location: string; logo?: OrgLogoImg }
 
 // Newest first. Hackathons live in the Wins section, not here.
 export const roles: Role[] = [
-  { n: '01', when: '2024 - 2026', title: 'Software Engineer', org: 'Miivo AI', kind: 'Full-time',
+  { n: '01', when: '2024 - 2026', title: 'Founding AI Engineer', org: 'Miivo AI', kind: 'Full-time', location: 'Dubai, UAE · India',
     logo: { src: '/company_logos/miivo-dark.svg', tile: 'dark', w: 70, h: 25, bg: '#006D3F' } },
-  { n: '02', when: '2023 - 2024', title: 'Software Developer', org: 'Boringmarketing', kind: 'Full-time',
+  { n: '02', when: '2023 - 2024', title: 'Software Developer', org: 'Boringmarketing', kind: 'Full-time', location: 'Bangalore, India',
     logo: { src: '/company_logos/boringmarketing_logo.jpg', tile: 'cover', w: 200, h: 200 } },
-  { n: '03', when: '2023', title: 'Technical Content Writer', org: 'GeeksforGeeks', kind: 'Part-time',
+  { n: '03', when: '2023', title: 'Technical Content Writer', org: 'GeeksforGeeks', kind: 'Part-time', location: 'India',
     logo: { src: '/company_logos/geeksforgeeks_logo.jpg', tile: 'cover', w: 200, h: 200 } },
-  { n: '04', when: '2022', title: 'Software Developer Intern', org: 'Supista', kind: 'Internship',
+  { n: '04', when: '2022', title: 'Software Developer Intern', org: 'Supista', kind: 'Internship', location: 'Gurgaon, India',
     logo: { src: '/company_logos/supista_logo.jpg', tile: 'cover', w: 200, h: 200 } },
 ];
 
